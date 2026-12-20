@@ -52,7 +52,7 @@ p { margin: 0 0 1em; }
 .topbar a { color: #fff; }
 .topbar svg { width: 12px; height: 12px; vertical-align: -1px; margin-right: 5px; fill: var(--amber); }
 .langbar { background: var(--amber); }
-.langbar .container { display: flex; align-items: center; justify-content: flex-start; gap: 12px; min-height: 40px; }
+.langbar .container { display: flex; align-items: center; justify-content: flex-end; gap: 12px; min-height: 40px; }
 .langbar a.site-link { color: #fff; font-size: 14px; font-weight: 500; }
 .lang-switch { display: inline-flex; background: #fff; border-radius: 8px; padding: 3px; gap: 2px; box-shadow: 0 1px 4px rgba(0,0,0,.12); }
 .lang-switch a { padding: 3px 12px; border-radius: 6px; font-size: 13px; font-weight: 500; color: var(--green-900); text-decoration: none; }
