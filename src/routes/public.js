@@ -17,7 +17,7 @@ const SESSION_SQL = `
 // ------------------------------------------------------------------ bahasa, robots, sitemap.xml
 router.get('/bahasa/:code', (req, res) => {
   const code = req.params.code === 'en' ? 'en' : 'id';
-  res.setHeader('Set-Cookie', `upb_lang=${code}; Path=/; Max-Age=31536000; SameSite=Lax${process.env.NODE_ENV === 'production' ? '; Secure' : ''}`);
+  res.setHeader('Set-Cookie', `upb_lang=${code}; Path=${res.locals.basePath || '/'}; Max-Age=31536000; SameSite=Lax${process.env.NODE_ENV === 'production' ? '; Secure' : ''}`);
   res.redirect(util.safeNext(req.query.next, '/'));
 });
 

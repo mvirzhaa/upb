@@ -13,6 +13,20 @@ const csrf = require('./middleware/csrf');
 const { loadUser, requireRole } = require('./middleware/auth');
 
 const isProd = process.env.NODE_ENV === 'production';
+const rawBase = (process.env.BASE_PATH || '').trim().replace(/\/+$/, '');
+const basePath = rawBase && !rawBase.startsWith('/') ? `/${rawBase}` : rawBase;
+const escapedBase = basePath.slice(1).replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+const htmlAttrRe = basePath
+  ? new RegExp(`(href|action|src)="\\/(?!\\/)(?!${escapedBase}(?:\\/|\\?|"|$))`, 'g')
+  : null;
+
+function prefixUrl(url) {
+  if (!basePath || typeof url !== 'string') return url;
+  if (!url.startsWith('/') || url.startsWith('//')) return url;
+  if (url === basePath || url.startsWith(basePath + '/') || url.startsWith(basePath + '?')) return url;
+  return basePath + url;
+}
+
 const app = express();
 
 if (isProd && !process.env.SESSION_SECRET) { console.error('SESSION_SECRET wajib diisi di produksi'); process.exit(1); }
@@ -46,8 +60,6 @@ app.use(helmet({
 
 const uploadDir = process.env.UPLOAD_DIR || path.join(__dirname, '..', 'public', 'uploads');
 fs.mkdirSync(uploadDir, { recursive: true });
-app.use('/uploads', express.static(uploadDir, { maxAge: '7d', index: false, setHeaders: (res) => res.setHeader('Content-Disposition', 'inline') }));
-app.use(express.static(path.join(__dirname, '..', 'public'), { maxAge: isProd ? '1d' : 0, index: false }));
 
 app.use(express.urlencoded({ extended: false, limit: '200kb' }));
 app.use(express.json({ limit: '100kb' }));
@@ -58,24 +70,53 @@ app.use(session({
   secret: process.env.SESSION_SECRET || 'dev-secret-hanya-untuk-pengembangan',
   resave: false,
   saveUninitialized: false,
-  cookie: { httpOnly: true, sameSite: 'lax', secure: isProd, maxAge: 1000 * 60 * 60 * 8 },
+  cookie: { path: basePath || '/', httpOnly: true, sameSite: 'lax', secure: isProd, maxAge: 1000 * 60 * 60 * 8 },
 }));
 
-app.use(rateLimit({ windowMs: 60 * 1000, limit: 300, standardHeaders: true, legacyHeaders: false, skip: () => process.env.NODE_ENV === 'test' }));
-app.use(locals);
-app.use(loadUser);
-app.use(csrf);
+if (basePath) {
+  app.use((req, res, next) => {
+    const origRedirect = res.redirect.bind(res);
+    res.redirect = (a, b) => (typeof a === 'number' ? origRedirect(a, prefixUrl(b)) : origRedirect(prefixUrl(a)));
+    const origRender = res.render.bind(res);
+    res.render = (view, options, cb) => {
+      if (typeof options === 'function') { cb = options; options = undefined; }
+      const done = (err, html) => {
+        if (err) return cb ? cb(err) : next(err);
+        const out = htmlAttrRe ? html.replace(htmlAttrRe, (m, attr) => `${attr}="${basePath}/`) : html;
+        if (cb) return cb(null, out);
+        res.send(out);
+      };
+      return origRender(view, options, done);
+    };
+    next();
+  });
+}
 
-// ---- rute
-app.use('/', require('./routes/public'));
-app.use('/', require('./routes/auth'));
-app.use('/dashboard-peserta', requireRole('peserta'), require('./routes/peserta'));
-app.use('/dashboard-instruktur', requireRole('instruktur', 'admin'), require('./routes/instruktur'));
-app.use('/dashboard-mitra-atau-fakultas', requireRole('mitra', 'admin'), require('./routes/mitra'));
-app.use('/dashboard-admin-upb', requireRole('admin'), require('./routes/admin'));
+app.use(rateLimit({ windowMs: 60 * 1000, limit: 300, standardHeaders: true, legacyHeaders: false, skip: () => process.env.NODE_ENV === 'test' }));
+
+// ---- rute (dapat di-mount di subpath via BASE_PATH, mis. /upb-uika)
+const mount = express.Router();
+mount.use('/uploads', express.static(uploadDir, { maxAge: '7d', index: false, setHeaders: (res) => res.setHeader('Content-Disposition', 'inline') }));
+mount.use(express.static(path.join(__dirname, '..', 'public'), { maxAge: isProd ? '1d' : 0, index: false }));
+mount.use(locals);
+mount.use(loadUser);
+mount.use(csrf);
+
+mount.use('/', require('./routes/public'));
+mount.use('/', require('./routes/auth'));
+mount.use('/dashboard-peserta', requireRole('peserta'), require('./routes/peserta'));
+mount.use('/dashboard-instruktur', requireRole('instruktur', 'admin'), require('./routes/instruktur'));
+mount.use('/dashboard-mitra-atau-fakultas', requireRole('mitra', 'admin'), require('./routes/mitra'));
+mount.use('/dashboard-admin-upb', requireRole('admin'), require('./routes/admin'));
+
+mount.use((req, res) => {
+  res.status(404).render('error', { layout: 'layouts/public', code: 404, message: res.locals.t('Halaman tidak ditemukan.', 'Page not found.') });
+});
+
+app.use(basePath || '/', mount);
 
 app.use((req, res) => {
-  res.status(404).render('error', { layout: 'layouts/public', code: 404, message: res.locals.t('Halaman tidak ditemukan.', 'Page not found.') });
+  res.status(404).type('text/plain').send('Not Found');
 });
 
 // eslint-disable-next-line no-unused-vars

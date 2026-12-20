@@ -56,7 +56,10 @@ module.exports = async function locals(req, res, next) {
     res.locals.flash = req.session && req.session.flash ? req.session.flash : null;
     if (req.session && req.session.flash) delete req.session.flash;
     req.flash = (type, msg) => { req.session.flash = { type, msg }; };
-    res.locals.baseUrl = process.env.BASE_URL || `${req.protocol}://${req.get('host')}`;
+    const rawBase = (process.env.BASE_PATH || '').trim().replace(/\/+$/, '');
+    const basePath = rawBase && !rawBase.startsWith('/') ? `/${rawBase}` : rawBase;
+    res.locals.basePath = basePath;
+    res.locals.baseUrl = (process.env.BASE_URL || `${req.protocol}://${req.get('host')}${basePath}`).replace(/\/+$/, '');
     next();
   } catch (e) { next(e); }
 };
