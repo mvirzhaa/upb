@@ -1,0 +1,25 @@
+<section class="section"><div class="container">
+  <div class="two" style="grid-template-columns:1.2fr 1fr">
+    <div>
+      <% if (page && f(page, 'body')) { %><div class="prose"><%- f(page, 'body') %></div><% } %>
+    </div>
+    <div class="panel">
+      <h2 style="font-size:1.1rem"><%= t('Ajukan Kebutuhan Akomodasi', 'Request an Accommodation') %></h2>
+      <%- include('../partials/errors') %>
+      <form class="form" method="post" data-once>
+        <%- include('../partials/csrf') %>
+        <div class="hp" aria-hidden="true"><label>Website <input type="text" name="website" tabindex="-1" autocomplete="off"></label></div>
+        <label class="fld"><span class="req"><%= t('Nama', 'Name') %></span><input type="text" name="name" required maxlength="120" value="<%= form.name || (user ? user.name : '') %>"></label>
+        <label class="fld"><span class="req">Email</span><input type="email" name="email" required value="<%= form.email || (user ? user.email : '') %>"></label>
+        <label class="fld"><span><%= t('Telepon / WhatsApp', 'Phone') %></span><input type="tel" name="phone" maxlength="30" value="<%= form.phone || '' %>"></label>
+        <label class="fld"><span class="req"><%= t('Jenis kebutuhan', 'Type of need') %></span>
+          <select name="need_type" required><option value=""><%= t('— pilih —', '— choose —') %></option>
+            <% [['Waktu tambahan ujian', 'Extra exam time'], ['Pembaca layar / materi aksesibel', 'Screen reader / accessible materials'], ['Juru bahasa isyarat / teks', 'Sign interpreter / captions'], ['Ruang / akses fisik', 'Room / physical access'], ['Lainnya', 'Other']].forEach(function (o) { %><option value="<%= o[0] %>" <%= form.need_type === o[0] ? 'selected' : '' %>><%= t(o[0], o[1]) %></option><% }) %></select></label>
+        <label class="fld"><span><%= t('Layanan terkait', 'Related service') %></span><input type="text" name="related_service" maxlength="120" value="<%= form.related_service || '' %>" placeholder="<%= t('mis. Ujian TOEFL ITP 12 Januari', 'e.g. TOEFL ITP exam') %>"></label>
+        <label class="fld"><span><%= t('Penjelasan singkat', 'Short description') %></span><textarea name="details" rows="4" maxlength="2000"><%= form.details || '' %></textarea></label>
+        <label class="check"><input type="checkbox" name="agree" value="1" required><span><%= t('Saya setuju data ini diproses hanya untuk menyiapkan akomodasi layanan.', 'I agree this data is processed only to arrange the accommodation.') %></span></label>
+        <div><button class="btn btn-orange" type="submit"><%= t('Kirim', 'Submit') %></button></div>
+      </form>
+    </div>
+  </div>
+</div></section>

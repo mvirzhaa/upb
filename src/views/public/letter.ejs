@@ -1,0 +1,28 @@
+<section class="section"><div class="container">
+  <div class="two" style="grid-template-columns:1.6fr 1fr">
+    <div>
+      <%- include('../partials/errors') %>
+      <form class="form" method="post" data-once>
+        <%- include('../partials/csrf') %>
+        <div class="hp" aria-hidden="true"><label>Website <input type="text" name="website" tabindex="-1" autocomplete="off"></label></div>
+        <label class="fld"><span class="req"><%= t('Jenis layanan', 'Service') %></span>
+          <select name="kind"><option value="surat_keterangan" <%= form.kind !== 'legalisir' ? 'selected' : '' %>><%= t('Surat keterangan hasil tes', 'Letter of test result') %></option><option value="legalisir" <%= form.kind === 'legalisir' ? 'selected' : '' %>><%= t('Legalisir sertifikat', 'Certificate legalisation') %></option></select></label>
+        <label class="fld"><span class="req"><%= t('Nama lengkap', 'Full name') %></span><input type="text" name="name" required maxlength="120" value="<%= form.name || (user ? user.name : '') %>"></label>
+        <div class="row">
+          <label class="fld"><span class="req">Email</span><input type="email" name="email" required value="<%= form.email || (user ? user.email : '') %>"></label>
+          <label class="fld"><span><%= t('WhatsApp / HP', 'Phone') %></span><input type="tel" name="phone" maxlength="30" value="<%= form.phone || '' %>"></label>
+        </div>
+        <div class="row">
+          <label class="fld"><span>NIM</span><input type="text" name="nim" maxlength="30" value="<%= form.nim || (user && user.nim) || '' %>"></label>
+          <label class="fld"><span><%= t('Kode sertifikat (bila ada)', 'Certificate code (if any)') %></span><input type="text" name="certificate_code" maxlength="40" value="<%= form.certificate_code || '' %>"></label>
+        </div>
+        <div class="row">
+          <label class="fld" style="flex:3"><span class="req"><%= t('Tujuan pengajuan', 'Purpose') %></span><input type="text" name="purpose" required maxlength="300" value="<%= form.purpose || '' %>" placeholder="<%= t('mis. syarat sidang / beasiswa / magang', 'e.g. defense requirement / scholarship / internship') %>"></label>
+          <label class="fld"><span><%= t('Rangkap', 'Copies') %></span><input type="number" name="copies" min="1" max="10" value="<%= form.copies || 1 %>"></label>
+        </div>
+        <div><button class="btn btn-orange" type="submit"><%= t('Kirim Pengajuan', 'Submit Request') %></button></div>
+      </form>
+    </div>
+    <div><%- include('../partials/ticket-box', { prefix: 'SRT' }) %></div>
+  </div>
+</div></section>

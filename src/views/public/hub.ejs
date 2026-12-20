@@ -1,0 +1,7 @@
+<section class="section"><div class="container">
+  <div class="grid grid-3">
+    <% sec.children.forEach(function (c) { %>
+      <a class="card" href="<%= c.path %>"><h3><%= stitle(c) %></h3><p class="meta"><%= sdesc(c) %></p><span class="foot"><%= t('Buka', 'Open') %> →</span></a>
+    <% }) %>
+  </div>
+</div></section>

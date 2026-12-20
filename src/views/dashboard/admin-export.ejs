@@ -1,0 +1,5 @@
+<h1>Ekspor Laporan</h1><p class="sub">Unduh data dalam format CSV (dibuka di Excel). Setiap ekspor dicatat di jejak audit.</p>
+<div class="panel"><div class="table-wrap"><table class="tbl"><thead><tr><th>Laporan</th><th></th></tr></thead><tbody>
+  <% Object.keys(exports).forEach(function (k) { %><tr><td><%= exports[k].label %></td><td class="actions"><a class="btn btn-green btn-xs" href="<%= adminBase %>/ekspor/<%= k %>.csv">⬇ CSV</a></td></tr><% }) %>
+</tbody></table></div>
+<p class="small muted mt-2">Berkas berisi data pribadi. Simpan dengan aman dan hapus bila tidak diperlukan lagi.</p></div>

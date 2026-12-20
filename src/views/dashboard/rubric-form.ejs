@@ -1,0 +1,12 @@
+<p class="small"><a href="/dashboard-instruktur/rubrik">← Rubrik</a></p>
+<h1><%= title %></h1>
+<%- include('../partials/errors') %>
+<div class="panel">
+  <form class="form" method="post">
+    <%- include('../partials/csrf') %>
+    <label class="fld"><span class="req">Nama rubrik</span><input type="text" name="name" required maxlength="120" value="<%= row.name || '' %>"></label>
+    <label class="fld"><span>Skill</span><input type="text" name="skill" maxlength="60" list="skills" value="<%= row.skill || '' %>"><datalist id="skills"><option value="Speaking"><option value="Writing"><option value="Presentasi"><option value="Wawancara"></datalist></label>
+    <label class="fld"><span class="req">Kriteria (satu per baris, format <code class="k">Nama|Skor maksimum</code>)</span><textarea name="criteria" rows="8" required placeholder="Fluency|20&#10;Pronunciation|20&#10;Grammar|20"><%= text %></textarea></label>
+    <div><button class="btn btn-green" type="submit">Simpan</button> <a class="btn btn-line" href="/dashboard-instruktur/rubrik">Batal</a></div>
+  </form>
+</div>

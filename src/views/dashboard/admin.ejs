@@ -1,0 +1,36 @@
+<h1>Dashboard Admin UPB</h1><p class="sub">Ringkasan layanan bahasa dan antrean yang perlu ditindak.</p>
+<div class="kpis">
+  <div class="kpi"><b><%= kpi.active_participants %></b><span>Peserta aktif</span></div>
+  <div class="kpi"><b><%= kpi.batches %></b><span>Batch dibuka / berjalan</span></div>
+  <div class="kpi"><b><%= kpi.sessions %></b><span>Sesi ujian mendatang</span></div>
+  <div class="kpi <%= kpi.pending_regs ? 'alert-k' : '' %>"><b><%= kpi.pending_regs %></b><span>Pendaftaran ujian menunggu</span></div>
+  <div class="kpi"><b><%= kpi.certs %></b><span>Sertifikat valid</span></div>
+  <div class="kpi"><b><%= kpi.interns %></b><span>Magang luar negeri aktif</span></div>
+  <div class="kpi <%= kpi.new_tickets ? 'alert-k' : '' %>"><b><%= kpi.new_tickets %></b><span>Tiket bantuan baru</span></div>
+  <div class="kpi <%= kpi.open_letters ? 'alert-k' : '' %>"><b><%= kpi.open_letters %></b><span>Surat/legalisir berjalan</span></div>
+  <div class="kpi <%= kpi.new_access ? 'alert-k' : '' %>"><b><%= kpi.new_access %></b><span>Permintaan akomodasi baru</span></div>
+</div>
+<div class="two">
+  <div class="panel"><h2>Pendaftar Ujian per Bulan</h2>
+    <% var mm = Math.max(1, Math.max.apply(null, monthly.map(function (m) { return m.n; }))); %>
+    <div class="vbars" role="img" aria-label="Pendaftar ujian per bulan"><% monthly.forEach(function (m) { %><div class="col"><span><%= m.n %></span><i style="height:<%= Math.max(2, Math.round(m.n / mm * 100)) %>%"></i><span class="muted"><%= m.label %></span></div><% }) %></div></div>
+  <div class="panel"><h2>Peserta per Program</h2>
+    <% if (!perProgram.length) { %><p class="muted">Belum ada data.</p><% } %>
+    <% var pm = Math.max(1, Math.max.apply(null, perProgram.map(function (m) { return m.n; }))); perProgram.forEach(function (p) { %><div class="hbar"><span title="<%= p.label %>"><%= p.label.length > 24 ? p.label.slice(0, 23) + '…' : p.label %></span><div class="track"><i style="width:<%= Math.round(p.n / pm * 100) %>%"></i></div><b><%= p.n %></b></div><% }) %></div>
+</div>
+<div class="two">
+  <div class="panel"><h2>Kuota Ujian Terdekat <a class="btn btn-line btn-xs" href="<%= adminBase %>/konten/exam_sessions">Kelola</a></h2>
+    <% if (!lowQuota.length) { %><p class="muted">Tidak ada sesi terbuka.</p><% } %>
+    <% lowQuota.forEach(function (s) { var pc = s.quota ? Math.round(s.registered / s.quota * 100) : 0; %><div style="margin-bottom:10px"><div class="small"><strong><%= s.name %></strong> · <%= fmtDate(s.exam_date) %> · <%= s.registered %>/<%= s.quota %></div><div class="progress"><i style="width:<%= Math.min(100, pc) %>%;<%= pc >= 90 ? 'background:var(--danger)' : '' %>"></i></div></div><% }) %></div>
+  <div class="panel"><h2>Pendaftaran Terbaru <a class="btn btn-line btn-xs" href="<%= adminBase %>/konten/exam_registrations">Semua</a></h2>
+    <% regs.forEach(function (r) { %><div class="small" style="margin-bottom:6px"><strong><%= r.name %></strong> — <%= r.test_name %> <span class="badge <%= r.status === 'pending' ? 'orange' : '' %>"><%= r.status %></span></div><% }) %>
+    <% if (!regs.length) { %><p class="muted">Belum ada.</p><% } %></div>
+</div>
+<div class="two">
+  <div class="panel"><h2>Tiket Baru <a class="btn btn-line btn-xs" href="<%= adminBase %>/konten/tickets">Semua</a></h2>
+    <% tickets.forEach(function (t) { %><div class="small" style="margin-bottom:6px"><a href="<%= adminBase %>/konten/tickets/<%= t.id %>/edit"><strong><%= t.subject %></strong></a><br><span class="muted"><%= t.name %> · <code class="k"><%= t.ticket_code %></code></span></div><% }) %>
+    <% if (!tickets.length) { %><p class="muted">Tidak ada tiket baru.</p><% } %></div>
+  <div class="panel"><h2>Surat / Legalisir Diajukan <a class="btn btn-line btn-xs" href="<%= adminBase %>/konten/letter_requests">Semua</a></h2>
+    <% letters.forEach(function (l) { %><div class="small" style="margin-bottom:6px"><a href="<%= adminBase %>/konten/letter_requests/<%= l.id %>/edit"><strong><%= l.name %></strong></a> · <%= l.kind.replace('_', ' ') %><br><code class="k"><%= l.ticket_code %></code></div><% }) %>
+    <% if (!letters.length) { %><p class="muted">Tidak ada pengajuan baru.</p><% } %></div>
+</div>

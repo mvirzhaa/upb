@@ -1,0 +1,23 @@
+<section class="section"><div class="container">
+  <div class="chips">
+    <a class="chip <%= !kategori ? 'on' : '' %>" href="?"><%= t('Semua', 'All') %></a>
+    <% categories.forEach(function (c) { %><a class="chip <%= kategori === c.category ? 'on' : '' %>" href="?kategori=<%= encodeURIComponent(c.category) %>"><%= c.category %></a><% }) %>
+  </div>
+  <% if (!tests.length) { %><div class="alert info"><%= t('Belum ada tes pada kategori ini.', 'No tests in this category yet.') %></div><% } %>
+  <div class="grid grid-3">
+    <% tests.forEach(function (x) { %>
+      <div class="card">
+        <span class="badge"><%= x.category %></span>
+        <h3><a href="/sertifikasi/katalog-tes/<%= x.slug %>"><%= x.name %></a></h3>
+        <p class="meta"><%= f(x, 'description') %></p>
+        <dl class="small muted" style="margin:0">
+          <% if (x.duration_text) { %><div><%= t('Durasi', 'Duration') %>: <%= x.duration_text %></div><% } %>
+          <% if (x.fee !== null) { %><div><%= t('Biaya', 'Fee') %>: <strong><%= rupiah(x.fee) %></strong></div><% } %>
+          <div><%= t('Ujian terdekat', 'Next exam') %>: <%= x.next_date ? fmtDate(x.next_date) : t('belum dijadwalkan', 'not scheduled') %></div>
+        </dl>
+        <div class="foot actions-row"><a class="btn btn-line btn-sm" href="/sertifikasi/katalog-tes/<%= x.slug %>"><%= t('Detail', 'Details') %></a>
+          <a class="btn btn-orange btn-sm" href="/sertifikasi/jadwal-dan-kuota-ujian?tes=<%= x.id %>"><%= t('Jadwal', 'Schedule') %></a></div>
+      </div>
+    <% }) %>
+  </div>
+</div></section>

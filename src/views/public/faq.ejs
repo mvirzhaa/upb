@@ -1,0 +1,14 @@
+<section class="section"><div class="container" style="max-width:900px">
+  <form class="filters" method="get" role="search">
+    <label class="fld" style="flex:1;min-width:240px"><span><%= t('Cari pertanyaan', 'Search questions') %></span><input type="search" name="q" value="<%= q %>" maxlength="80" id="faq-filter" autocomplete="off"></label>
+    <button class="btn btn-green" type="submit"><%= t('Cari', 'Search') %></button>
+  </form>
+  <% if (!count) { %><div class="alert info"><%= t('Tidak ada pertanyaan yang cocok. Coba kata kunci lain atau', 'No matching questions. Try other keywords or') %> <a href="/layanan-dan-bantuan/kontak-dan-tiket-bantuan"><%= t('hubungi kami', 'contact us') %></a>.</div><% } %>
+  <% Object.keys(groups).forEach(function (cat) { %>
+    <h2 class="sec-title mt-3 mb-2"><%= cat %></h2>
+    <% groups[cat].forEach(function (x) { %>
+      <details class="acc" data-faq="<%= (x.q_id + ' ' + x.q_en).toLowerCase() %>" <%= q ? 'open' : '' %>><summary><span><%= f(x, 'q') %></span></summary><div class="acc-body"><p class="pre mb-0"><%= f(x, 'a') %></p></div></details>
+    <% }) %>
+  <% }) %>
+  <p class="mt-3"><%= t('Belum menemukan jawaban?', 'Did not find your answer?') %> <a class="btn btn-orange btn-sm" href="/layanan-dan-bantuan/kontak-dan-tiket-bantuan"><%= t('Buat Tiket Bantuan', 'Open a Help Ticket') %></a></p>
+</div></section>

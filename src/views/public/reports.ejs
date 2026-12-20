@@ -1,0 +1,16 @@
+<section class="section"><div class="container">
+  <div class="stats" style="margin-top:0;margin-bottom:30px">
+    <div class="stat"><b><%= live.participants %></b><span><%= t('Peserta terdaftar pelatihan', 'Training participants') %></span></div>
+    <div class="stat"><b><%= live.exam_takers %></b><span><%= t('Pendaftar ujian terkonfirmasi', 'Confirmed exam registrants') %></span></div>
+    <div class="stat"><b><%= live.certificates %></b><span><%= t('Sertifikat valid', 'Valid certificates') %></span></div>
+    <div class="stat"><b><%= live.interns %></b><span><%= t('Magang luar negeri', 'Overseas interns') %></span></div>
+    <div class="stat"><b><%= live.countries %></b><span><%= t('Negara tujuan', 'Destination countries') %></span></div>
+  </div>
+  <% if (!reports.length) { %><div class="alert info"><%= t('Belum ada laporan dampak yang diterbitkan.', 'No impact reports published yet.') %></div><% } %>
+  <div class="grid grid-3">
+    <% reports.forEach(function (r) { %>
+      <div class="card"><span class="num"><%= r.year %></span><h3><%= f(r, 'title') %></h3><p class="meta"><%= f(r, 'summary') %></p>
+        <% if (r.file_url) { %><div class="foot"><a class="btn btn-orange btn-sm" href="<%= r.file_url %>" target="_blank" rel="noopener"><%= t('Unduh Laporan', 'Download Report') %></a></div><% } %></div>
+    <% }) %>
+  </div>
+</div></section>

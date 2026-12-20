@@ -1,0 +1,12 @@
+<section class="section"><div class="container">
+  <% if (!rows.length) { %><div class="alert info"><%= t('Belum ada video testimoni.', 'No video testimonials yet.') %></div><% } %>
+  <div class="grid grid-2">
+    <% rows.forEach(function (v) { var yid = youtubeId(v.video_url); %>
+      <div class="card plain">
+        <div class="video"><iframe src="https://www.youtube-nocookie.com/embed/<%= yid %>" title="<%= v.person_name %>" loading="lazy" allowfullscreen referrerpolicy="strict-origin-when-cross-origin"></iframe></div>
+        <h3 class="mt-1"><%= v.person_name %></h3><p class="meta"><%= v.role_label || '' %></p>
+        <% if (f(v, 'quote')) { %><p class="quote small">“<%= f(v, 'quote') %>”</p><% } %>
+      </div>
+    <% }) %>
+  </div>
+</div></section>

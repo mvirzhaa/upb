@@ -1,0 +1,17 @@
+<p class="small"><a href="<%= adminBase %>/konten/batches">← Daftar Batch</a></p>
+<h1><%= batch.name %></h1><p class="sub"><%= batch.program_title %> · Instruktur: <%= batch.instructor_name || '—' %> · <%= batch.start_date ? fmtDate(batch.start_date) : '' %><%= batch.end_date ? ' – ' + fmtDate(batch.end_date) : '' %> · <span class="badge"><%= batch.status %></span> · <a href="<%= adminBase %>/konten/batches/<%= batch.id %>/edit">Ubah data batch</a></p>
+<% var used = roster.filter(function (r) { return r.status !== 'mundur'; }).length; %>
+<div class="two">
+  <div class="panel"><h2>Kuota</h2><p><strong><%= used %></strong> dari <strong><%= batch.quota %></strong> kursi terpakai.</p><div class="progress"><i style="width:<%= Math.min(100, batch.quota ? Math.round(used / batch.quota * 100) : 0) %>%"></i></div></div>
+  <div class="panel"><h2>Tambah Peserta</h2>
+    <form class="filters" method="post" action="<%= adminBase %>/batch/<%= batch.id %>/peserta" style="margin:0"><%- include('../partials/csrf') %>
+      <label class="fld" style="flex:1"><span>Email akun peserta</span><input type="email" name="email" required></label><button class="btn btn-green" type="submit">Tambahkan</button></form></div>
+</div>
+<div class="panel"><h2>Peserta</h2>
+  <% if (!roster.length) { %><p class="muted">Belum ada peserta.</p><% } else { %>
+  <div class="table-wrap"><table class="tbl"><thead><tr><th>Nama</th><th>NIM</th><th>Modul</th><th>Kehadiran</th><th>Status</th></tr></thead><tbody>
+    <% roster.forEach(function (r) { %><tr><td><strong><%= r.name %></strong><div class="small muted"><%= r.email %></div></td><td><%= r.nim || '—' %></td><td><%= r.done_modules %>/<%= totalModules %></td><td><%= r.sessions ? Math.round(r.present / r.sessions * 100) + '%' : '—' %></td>
+      <td><form method="post" action="<%= adminBase %>/batch/<%= batch.id %>/peserta/<%= r.id %>/status" class="actions-row"><%- include('../partials/csrf') %><select name="status" data-autosubmit aria-label="Status <%= r.name %>"><% ['aktif','lulus','mundur'].forEach(function (s) { %><option <%= r.status === s ? 'selected' : '' %>><%= s %></option><% }) %></select><noscript><button class="btn btn-line btn-xs" type="submit">Simpan</button></noscript></form></td></tr><% }) %>
+  </tbody></table></div>
+  <% } %>
+</div>

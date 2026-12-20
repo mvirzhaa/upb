@@ -1,0 +1,21 @@
+<section class="section"><div class="container">
+  <div class="alert info small"><%= t('Direktori hanya menampilkan peserta aktif yang memberi izin publikasi. Nama dapat dianonimkan sesuai pilihan peserta.', 'The directory shows only active participants who gave publication consent. Names may be anonymised at the participant’s choice.') %></div>
+  <form class="filters" method="get">
+    <label class="fld"><span><%= t('Angkatan', 'Cohort') %></span><select name="angkatan" data-autosubmit><option value=""><%= t('Semua', 'All') %></option><% cohorts.forEach(function (c) { %><option value="<%= c.id %>" <%= angkatan === c.id ? 'selected' : '' %>><%= c.name %></option><% }) %></select></label>
+    <label class="fld"><span><%= t('Fakultas', 'Faculty') %></span><select name="fakultas" data-autosubmit><option value=""><%= t('Semua', 'All') %></option><% faculties.forEach(function (fc) { %><option value="<%= fc.id %>" <%= fakultas === fc.id ? 'selected' : '' %>><%= f(fc, 'name') %></option><% }) %></select></label>
+    <noscript><button class="btn btn-green" type="submit">OK</button></noscript>
+  </form>
+  <% if (!people.length) { %><div class="alert info"><%= t('Belum ada peserta yang tampil pada filter ini.', 'No participants to show for this filter.') %></div><% } %>
+  <div class="grid grid-4">
+    <% people.forEach(function (p) { var nm = p.anonymize ? anonymize(p.name) : p.name; %>
+      <div class="card person plain">
+        <div class="avatar" aria-hidden="true"><%= nm.charAt(0).toUpperCase() %></div>
+        <h3><%= nm %></h3>
+        <span class="meta"><%= (lang === 'en' && p.faculty_name_en) || p.faculty_name || '' %></span>
+        <% if (p.cohort_name) { %><span class="badge"><%= p.cohort_name %></span><% } %>
+        <% if (p.programs) { %><p class="small muted"><%= p.programs %></p><% } %>
+      </div>
+    <% }) %>
+  </div>
+  <%- include('../partials/pager', { pg: pg, query: query }) %>
+</div></section>

@@ -1,0 +1,19 @@
+<section class="section"><div class="container">
+  <form class="filters" method="get">
+    <label class="fld"><span><%= t('Jenis tes', 'Test type') %></span><select name="tes" data-autosubmit><option value=""><%= t('Semua', 'All') %></option><% tests.forEach(function (x) { %><option <%= tes === x.test_name ? 'selected' : '' %>><%= x.test_name %></option><% }) %></select></label>
+  </form>
+  <% if (!rows.length) { %><div class="alert info"><%= t('Belum ada capaian yang dipublikasikan.', 'No achievements published yet.') %></div><% } %>
+  <% if (rows.length >= 3) { %>
+    <div class="podium">
+      <% [1, 0, 2].forEach(function (idx) { var a = rows[idx]; %>
+        <div class="step rank<%= idx + 1 %>"><div class="medal"><%= idx + 1 %></div><strong><%= a.person_name %></strong><div class="score"><%= a.score %></div><div class="small muted"><%= a.test_name %></div></div>
+      <% }) %>
+    </div>
+  <% } %>
+  <% if (rows.length) { %>
+  <div class="table-wrap"><table class="tbl"><thead><tr><th>#</th><th><%= t('Nama', 'Name') %></th><th><%= t('Tes', 'Test') %></th><th><%= t('Skor', 'Score') %></th><th><%= t('Fakultas', 'Faculty') %></th><th><%= t('Angkatan', 'Cohort') %></th><th><%= t('Tanggal', 'Date') %></th></tr></thead><tbody>
+    <% rows.forEach(function (a, i) { %><tr><td><%= i + 1 %></td><td><strong><%= a.person_name %></strong></td><td><%= a.test_name %></td><td><span class="badge"><%= a.score %></span></td><td><%= (lang === 'en' && a.faculty_name_en) || a.faculty_name || '—' %></td><td><%= a.cohort_name || '—' %></td><td class="nowrap"><%= a.achieved_at ? fmtDate(a.achieved_at) : '—' %></td></tr><% }) %>
+  </tbody></table></div>
+  <% } %>
+  <p class="small muted mt-2"><%= t('Hanya menampilkan capaian yang telah disetujui peserta untuk dipublikasikan.', 'Only achievements approved for publication by the participant are shown.') %></p>
+</div></section>

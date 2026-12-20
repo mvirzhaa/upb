@@ -1,0 +1,82 @@
+<h1>Halo, <%= user.name %></h1><p class="sub">Pantau progres modul, kehadiran, skor, dan status magang Anda.</p>
+<% var active = enrollments.filter(function (e) { return e.status === 'aktif'; }); %>
+<div class="kpis">
+  <div class="kpi"><b><%= active.length %></b><span>Kelas aktif</span></div>
+  <div class="kpi"><b><%= certs.filter(function (c) { return c.status === 'valid'; }).length %></b><span>Sertifikat valid</span></div>
+  <div class="kpi"><b><%= regs.filter(function (r) { return r.status !== 'cancelled'; }).length %></b><span>Pendaftaran ujian</span></div>
+  <div class="kpi"><b><%= scores.length ? scores[scores.length - 1].score : '—' %></b><span>Skor terakhir</span></div>
+</div>
+
+<div class="panel"><h2>Kelas Saya <a class="btn btn-line btn-xs" href="/pelatihan">Cari program</a></h2>
+  <% if (!enrollments.length) { %><p class="muted">Anda belum terdaftar pada kelas. <a href="/sertifikasi/simulasi-dan-placement-test">Coba placement test</a> lalu pilih program yang sesuai.</p><% } %>
+  <% enrollments.forEach(function (e) { var pct = e.total_modules ? Math.round(e.done_modules / e.total_modules * 100) : 0; var att = e.sessions ? Math.round(e.present / e.sessions * 100) : null; %>
+    <div id="kelas-<%= e.id %>" style="border-top:1px solid var(--line);padding-top:14px;margin-top:14px">
+      <div class="actions-row" style="justify-content:space-between"><div><strong><%= e.title_id %></strong> <span class="badge <%= e.status === 'aktif' ? '' : 'gray' %>"><%= e.status %></span><div class="small muted"><%= e.batch_name %> · <%= e.schedule_text || '' %> <%= e.instructor ? '· ' + e.instructor : '' %></div></div>
+        <div class="small muted"><%= e.start_date ? fmtDate(e.start_date) : '' %><%= e.end_date ? ' – ' + fmtDate(e.end_date) : '' %></div></div>
+      <div class="two mt-1">
+        <div>
+          <div class="small">Progres modul: <strong><%= e.done_modules %>/<%= e.total_modules %></strong> (<%= pct %>%)</div>
+          <div class="progress mt-1" aria-hidden="true"><i style="width:<%= pct %>%"></i></div>
+          <ul class="modlist mt-1">
+            <% e.modules.forEach(function (m) { %>
+              <li class="<%= m.done ? 'done' : '' %>"><form method="post" action="/dashboard-peserta/modul/<%= e.id %>/<%= m.id %>"><%- include('../partials/csrf') %><button type="submit" aria-label="Tandai modul <%= m.seq %>" title="Tandai selesai/belum"><%= m.done ? '✓' : '' %></button><span><%= m.seq %>. <%= m.title_id %></span></form></li>
+            <% }) %>
+          </ul>
+        </div>
+        <div>
+          <div class="small">Kehadiran: <strong><%= att === null ? '—' : att + '%' %></strong> (<%= e.present %>/<%= e.sessions %> pertemuan)</div>
+          <div class="att-dots mt-1" aria-label="Riwayat kehadiran"><% e.attendance.slice().reverse().forEach(function (a) { %><i class="<%= a.status %>" title="<%= fmtDate(a.session_date) %>: <%= a.status %>"></i><% }) %></div>
+          <% if (e.assessments.length) { %><h3 class="mt-2" style="font-size:.95rem">Penilaian instruktur</h3>
+            <% e.assessments.forEach(function (a) { %><div class="small"><strong><%= a.rubric || 'Rubrik' %></strong>: <%= a.total %>/<%= a.max_total %> <span class="muted">· <%= fmtDate(a.created_at) %></span><% if (a.notes) { %><br><span class="muted"><%= a.notes %></span><% } %></div><% }) %>
+          <% } %>
+        </div>
+      </div>
+    </div>
+  <% }) %>
+</div>
+
+<div class="panel" id="skor"><h2>Riwayat Skor</h2>
+  <% if (!scores.length) { %><p class="muted">Belum ada skor tercatat.</p><% } else { %>
+    <% var pts = scores.map(function (s) { return s.max_score ? (s.score / s.max_score * 100) : 0; }); var W = 520, H = 130; var n = pts.length; %>
+    <svg class="spark" viewBox="0 0 <%= W %> <%= H + 20 %>" role="img" aria-label="Grafik skor (persen dari skor maksimum)"><polyline fill="none" stroke="#137a65" stroke-width="3" points="<%= pts.map(function (v, i) { return (n === 1 ? W / 2 : 20 + i * (W - 40) / (n - 1)).toFixed(1) + ',' + (H - v / 100 * (H - 10)).toFixed(1); }).join(' ') %>"/>
+      <% pts.forEach(function (v, i) { %><circle cx="<%= (n === 1 ? W / 2 : 20 + i * (W - 40) / (n - 1)).toFixed(1) %>" cy="<%= (H - v / 100 * (H - 10)).toFixed(1) %>" r="4" fill="#fba91f"/><% }) %></svg>
+    <div class="table-wrap mt-1"><table class="tbl"><thead><tr><th>Tanggal</th><th>Jenis</th><th>Keterangan</th><th>Skor</th></tr></thead><tbody>
+      <% scores.slice().reverse().forEach(function (s) { %><tr><td class="nowrap"><%= fmtDate(s.taken_at) %></td><td><span class="badge gray"><%= s.kind %></span></td><td><%= s.label %></td><td><strong><%= s.score %></strong><%= s.max_score ? ' / ' + s.max_score : '' %></td></tr><% }) %>
+    </tbody></table></div>
+  <% } %>
+</div>
+
+<div class="two">
+  <div class="panel"><h2>Pendaftaran Ujian</h2>
+    <% if (!regs.length) { %><p class="muted">Belum ada. <a href="/sertifikasi/jadwal-dan-kuota-ujian">Lihat jadwal ujian</a>.</p><% } %>
+    <% regs.forEach(function (r) { %><div class="small" style="margin-bottom:8px"><strong><%= r.test_name %></strong> <span class="badge <%= r.status === 'confirmed' ? '' : 'orange' %>"><%= r.status %></span><br><span class="muted"><%= fmtDate(r.exam_date) %> · <%= r.location || '' %> · <code class="k"><%= r.reg_code %></code></span></div><% }) %>
+  </div>
+  <div class="panel"><h2>Sertifikat Saya</h2>
+    <% if (!certs.length) { %><p class="muted">Belum ada sertifikat.</p><% } %>
+    <% certs.forEach(function (c) { %><div class="small" style="margin-bottom:8px"><strong><%= c.test_name %></strong> — <%= c.score || '' %> <%= c.level_label ? '(' + c.level_label + ')' : '' %> <span class="badge <%= c.status === 'valid' ? '' : 'red' %>"><%= c.status %></span><br><a href="/verifikasi/<%= c.code %>"><code class="k"><%= c.code %></code></a> <span class="muted">· <%= fmtDate(c.issued_date) %></span></div><% }) %>
+  </div>
+</div>
+
+<div class="panel" id="magang"><h2>Status Magang Luar Negeri</h2>
+  <% var im = internship || {}; %>
+  <form class="form wide" method="post" action="/dashboard-peserta/magang">
+    <%- include('../partials/csrf') %>
+    <div class="row">
+      <label class="fld"><span>Status</span><select name="status"><% STATUS.forEach(function (s) { %><option value="<%= s %>" <%= (im.status || 'persiapan') === s ? 'selected' : '' %>><%= s.replace('_', ' ') %></option><% }) %></select></label>
+      <label class="fld"><span>Negara tujuan</span><input type="text" name="destination_country" maxlength="80" value="<%= im.destination_country || '' %>"></label>
+      <label class="fld"><span>Instansi / perusahaan</span><input type="text" name="host_org" maxlength="160" value="<%= im.host_org || '' %>"></label>
+    </div>
+    <div class="row">
+      <label class="fld"><span>Bidang</span><input type="text" name="field" maxlength="120" value="<%= im.field || '' %>"></label>
+      <label class="fld"><span>Tes bahasa yang ditargetkan</span><input type="text" name="target_test" maxlength="60" value="<%= im.target_test || '' %>" placeholder="mis. IELTS"></label>
+      <label class="fld"><span>Target skor</span><input type="text" name="target_score" value="<%= im.target_score !== undefined && im.target_score !== null ? im.target_score : '' %>" inputmode="decimal"></label>
+    </div>
+    <div class="row">
+      <label class="fld"><span>Mulai</span><input type="date" name="start_date" value="<%= im.start_date || '' %>"></label>
+      <label class="fld"><span>Selesai</span><input type="date" name="end_date" value="<%= im.end_date || '' %>"></label>
+    </div>
+    <label class="fld"><span>Catatan</span><textarea name="notes" rows="3" maxlength="1000"><%= im.notes || '' %></textarea></label>
+    <label class="check"><input type="checkbox" name="public_story" value="1" <%= im.public_story ? 'checked' : '' %>><span>Izinkan perjalanan magang saya tampil di halaman publik “Jejak Alumni” (nama mengikuti pengaturan privasi di <a href="/dashboard-peserta/profil">Profil & Privasi</a>).</span></label>
+    <div><button class="btn btn-green" type="submit">Simpan</button></div>
+  </form>
+</div>

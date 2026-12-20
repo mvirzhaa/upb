@@ -1,0 +1,17 @@
+<section class="section"><div class="container">
+  <form class="filters" method="get">
+    <label class="fld" style="flex:1;min-width:220px"><span><%= t('Cari istilah', 'Search term') %></span><input type="search" name="q" value="<%= q %>" maxlength="60"></label>
+    <label class="fld"><span><%= t('Ranah', 'Domain') %></span><select name="domain"><option value=""><%= t('Semua', 'All') %></option><option value="akademik" <%= domain === 'akademik' ? 'selected' : '' %>><%= t('Akademik', 'Academic') %></option><option value="industri" <%= domain === 'industri' ? 'selected' : '' %>><%= t('Industri', 'Industry') %></option></select></label>
+    <button class="btn btn-green" type="submit"><%= t('Cari', 'Search') %></button>
+  </form>
+  <div class="chips">
+    <a class="chip <%= !huruf ? 'on' : '' %>" href="?<%= domain ? 'domain=' + domain : '' %>"><%= t('Semua', 'All') %></a>
+    <% 'ABCDEFGHIJKLMNOPQRSTUVWXYZ'.split('').forEach(function (l) { %><a class="chip <%= huruf === l ? 'on' : '' %>" href="?huruf=<%= l %><%= domain ? '&domain=' + domain : '' %>"><%= l %></a><% }) %>
+  </div>
+  <% if (!rows.length) { %><div class="alert info"><%= t('Istilah tidak ditemukan.', 'No terms found.') %></div><% } else { %>
+  <div class="table-wrap"><table class="tbl"><thead><tr><th>Bahasa Indonesia</th><th>English</th><th><%= t('Definisi', 'Definition') %></th><th><%= t('Ranah', 'Domain') %></th></tr></thead><tbody>
+    <% rows.forEach(function (g) { %><tr><td><strong><%= g.term_id %></strong></td><td><strong><%= g.term_en %></strong></td><td class="small"><%= f(g, 'definition') %></td><td><span class="badge <%= g.domain === 'industri' ? 'orange' : '' %>"><%= g.domain %></span><%= g.field_name ? ' ' + g.field_name : '' %></td></tr><% }) %>
+  </tbody></table></div>
+  <% } %>
+  <%- include('../partials/pager', { pg: pg, query: query }) %>
+</div></section>

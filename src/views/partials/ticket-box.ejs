@@ -1,0 +1,17 @@
+<% var stLabel = { diajukan: t('Diajukan', 'Submitted'), baru: t('Diterima', 'Received'), diproses: t('Diproses', 'In progress'), selesai: t('Selesai', 'Done'), ditolak: t('Ditolak', 'Rejected') }; %>
+<div class="panel">
+  <h2 style="font-size:1.05rem"><%= t('Lacak Tiket', 'Track a Ticket') %></h2>
+  <form class="filters" method="get" style="margin:0">
+    <label class="fld" style="flex:1"><span><%= t('Kode tiket', 'Ticket code') %></span><input type="text" name="tiket" value="<%= tiket %>" maxlength="20" placeholder="<%= prefix %>-XXXXXXX" autocomplete="off"></label>
+    <button class="btn btn-line" type="submit"><%= t('Cek', 'Check') %></button>
+  </form>
+  <% if (tiket && !found) { %><div class="alert error mt-1"><%= t('Kode tiket tidak ditemukan.', 'Ticket code not found.') %></div><% } %>
+  <% if (found) { %>
+    <div class="alert info mt-1">
+      <strong><%= found.ticket_code %></strong> — <span class="badge <%= found.status === 'selesai' ? '' : 'orange' %>"><%= stLabel[found.status] || found.status %></span>
+      <% if (found.subject) { %><div class="small"><%= found.subject %></div><% } %>
+      <div class="small muted"><%= t('Diperbarui', 'Updated') %>: <%= fmtDateTime(found.updated_at || found.created_at) %></div>
+      <% var rep = found.reply || found.admin_note; if (rep) { %><p class="small pre mb-0 mt-1"><strong><%= t('Tanggapan UPB', 'UPB response') %>:</strong> <%= rep %></p><% } %>
+    </div>
+  <% } %>
+</div>

@@ -1,0 +1,18 @@
+<section class="section"><div class="container">
+  <% if (!programs.length) { %><div class="alert info"><%= t('Belum ada program pada kategori ini.', 'No programmes in this category yet.') %></div><% } %>
+  <div class="grid grid-3">
+    <% programs.forEach(function (p) { %>
+      <div class="card">
+        <div class="actions-row"><span class="badge"><%= p.language || '' %></span><% if (p.level) { %><span class="badge gray"><%= p.level %></span><% } %><% if (p.internship_track) { %><span class="badge orange"><%= t('Jalur magang', 'Internship track') %></span><% } %></div>
+        <h3><a href="/pelatihan/program/<%= p.slug %>"><%= f(p, 'title') %></a></h3>
+        <p class="meta"><%= f(p, 'summary') %></p>
+        <div class="small muted"><%= p.duration_text || '' %><%= p.hours ? ' · ' + p.hours + ' ' + t('jam', 'hours') : '' %></div>
+        <div class="small"><strong><%= p.fee !== null ? rupiah(p.fee) : '' %></strong></div>
+        <div class="foot actions-row">
+          <a class="btn btn-line btn-sm" href="/pelatihan/program/<%= p.slug %>"><%= t('Detail', 'Details') %></a>
+          <% if (p.open_batches) { %><span class="badge"><%= p.open_batches %> batch <%= t('dibuka', 'open') %></span><% } else { %><span class="badge gray"><%= t('Belum dibuka', 'Not open yet') %></span><% } %>
+        </div>
+      </div>
+    <% }) %>
+  </div>
+</div></section>

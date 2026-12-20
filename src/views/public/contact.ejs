@@ -1,0 +1,29 @@
+<section class="section"><div class="container">
+  <div class="two" style="grid-template-columns:1.6fr 1fr">
+    <div>
+      <%- include('../partials/errors') %>
+      <form class="form" method="post" data-once>
+        <%- include('../partials/csrf') %>
+        <div class="hp" aria-hidden="true"><label>Website <input type="text" name="website" tabindex="-1" autocomplete="off"></label></div>
+        <div class="row">
+          <label class="fld"><span class="req"><%= t('Nama', 'Name') %></span><input type="text" name="name" required maxlength="120" value="<%= form.name || (user ? user.name : '') %>"></label>
+          <label class="fld"><span class="req">Email</span><input type="email" name="email" required value="<%= form.email || (user ? user.email : '') %>"></label>
+        </div>
+        <label class="fld"><span><%= t('Kategori', 'Category') %></span><select name="category"><% ['Umum', 'Sertifikasi', 'Pelatihan', 'Magang', 'Teknis / akun'].forEach(function (c) { %><option <%= form.category === c ? 'selected' : '' %>><%= c %></option><% }) %></select></label>
+        <label class="fld"><span class="req"><%= t('Subjek', 'Subject') %></span><input type="text" name="subject" required minlength="5" maxlength="160" value="<%= form.subject || '' %>"></label>
+        <label class="fld"><span class="req"><%= t('Pesan', 'Message') %></span><textarea name="message" rows="6" required minlength="10" maxlength="4000"><%= form.message || '' %></textarea></label>
+        <div><button class="btn btn-orange" type="submit"><%= t('Kirim Tiket', 'Send Ticket') %></button></div>
+      </form>
+    </div>
+    <div>
+      <div class="panel">
+        <h2 style="font-size:1.05rem"><%= t('Kontak Langsung', 'Direct Contact') %></h2>
+        <p class="small mb-0"><%= setting('address') %></p>
+        <p class="small mb-0">✉ <a href="mailto:<%= setting('email') %>"><%= setting('email') %></a></p>
+        <p class="small mb-0">☎ <%= setting('phone') %></p>
+        <p class="small muted"><%= setting('hours') %></p>
+      </div>
+      <%- include('../partials/ticket-box', { prefix: 'TKT' }) %>
+    </div>
+  </div>
+</div></section>

@@ -1,0 +1,13 @@
+<h1>Rubrik Penilaian</h1><p class="sub">Kriteria penilaian speaking, writing, dan lainnya, dipakai pada penilaian peserta.</p>
+<p><a class="btn btn-orange" href="/dashboard-instruktur/rubrik/baru">+ Rubrik Baru</a></p>
+<div class="panel">
+  <% if (!rows.length) { %><p class="muted">Belum ada rubrik.</p><% } else { %>
+  <div class="table-wrap"><table class="tbl"><thead><tr><th>Nama</th><th>Skill</th><th>Kriteria</th><th>Pembuat</th><th></th></tr></thead><tbody>
+    <% rows.forEach(function (r) { var own = user.role === 'admin' || r.created_by === user.id; %>
+      <tr><td><strong><%= r.name %></strong></td><td><%= r.skill || '—' %></td><td class="small"><%= (r.criteria || []).map(function (c) { return c.name + ' (' + c.max + ')'; }).join(', ') %></td><td class="small"><%= r.author || 'Sistem' %></td>
+        <td class="actions"><% if (own) { %><a class="btn btn-line btn-xs" href="/dashboard-instruktur/rubrik/<%= r.id %>/edit">Ubah</a>
+          <form method="post" action="/dashboard-instruktur/rubrik/<%= r.id %>/hapus" data-confirm="Hapus rubrik ini?"><%- include('../partials/csrf') %><button class="btn btn-danger btn-xs" type="submit">Hapus</button></form><% } %></td></tr>
+    <% }) %>
+  </tbody></table></div>
+  <% } %>
+</div>

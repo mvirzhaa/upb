@@ -1,0 +1,18 @@
+<h1>Profil & Privasi</h1><p class="sub">Atur data diri dan apa yang boleh tampil pada halaman publik.</p>
+<div class="panel">
+  <form class="form" method="post" action="/dashboard-peserta/profil">
+    <%- include('../partials/csrf') %>
+    <div class="row">
+      <label class="fld"><span>NIM</span><input type="text" name="nim" maxlength="30" value="<%= me.nim || '' %>"></label>
+      <label class="fld"><span>Telepon</span><input type="tel" name="phone" maxlength="30" value="<%= me.phone || '' %>"></label>
+    </div>
+    <div class="row">
+      <label class="fld"><span>Fakultas</span><select name="faculty_id"><option value="">—</option><% faculties.forEach(function (fc) { %><option value="<%= fc.id %>" <%= me.faculty_id === fc.id ? 'selected' : '' %>><%= fc.name_id %></option><% }) %></select></label>
+      <label class="fld"><span>Angkatan</span><select name="cohort_id"><option value="">—</option><% cohorts.forEach(function (c) { %><option value="<%= c.id %>" <%= me.cohort_id === c.id ? 'selected' : '' %>><%= c.name %></option><% }) %></select></label>
+    </div>
+    <label class="fld"><span>Bio singkat (tampil di direktori bila diizinkan)</span><textarea name="bio" rows="3" maxlength="300"><%= me.bio || '' %></textarea></label>
+    <label class="check"><input type="checkbox" name="consent_public" value="1" <%= me.consent_public ? 'checked' : '' %>><span>Saya mengizinkan nama, fakultas, angkatan, dan program saya tampil di <strong>Direktori Peserta Aktif</strong> dan halaman publik terkait.</span></label>
+    <label class="check"><input type="checkbox" name="anonymize" value="1" <%= me.anonymize ? 'checked' : '' %>><span>Tampilkan nama saya dalam bentuk anonim (inisial/samar) pada halaman publik.</span></label>
+    <div><button class="btn btn-green" type="submit">Simpan</button></div>
+  </form>
+</div>

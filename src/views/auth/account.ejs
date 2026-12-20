@@ -1,0 +1,16 @@
+<h1>Akun Saya</h1><p class="sub"><%= user.email %> · <%= ({admin:'Admin',instruktur:'Instruktur',peserta:'Peserta',mitra:'Mitra/Fakultas'})[user.role] %></p>
+<%- include('../partials/errors') %>
+<div class="panel">
+  <form class="form" method="post" action="/akun" autocomplete="off">
+    <%- include('../partials/csrf') %>
+    <label class="fld"><span class="req">Nama</span><input type="text" name="name" required maxlength="120" value="<%= user.name %>"></label>
+    <label class="fld"><span>Telepon</span><input type="tel" name="phone" maxlength="30" value="<%= user.phone || '' %>"></label>
+    <h2 style="font-size:1rem;margin:10px 0 0">Ubah kata sandi <span class="muted small">(kosongkan bila tidak diganti)</span></h2>
+    <label class="fld"><span>Kata sandi saat ini</span><input type="password" name="current_password" autocomplete="current-password"></label>
+    <div class="row">
+      <label class="fld"><span>Kata sandi baru (min. 8 karakter)</span><input type="password" name="new_password" minlength="8" autocomplete="new-password"></label>
+      <label class="fld"><span>Ulangi kata sandi baru</span><input type="password" name="new_password2" minlength="8" autocomplete="new-password"></label>
+    </div>
+    <div><button class="btn btn-green" type="submit">Simpan</button></div>
+  </form>
+</div>

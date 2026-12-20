@@ -1,0 +1,45 @@
+<h1><%= r.label %></h1>
+<p class="sub"><%= pg.total %> data<%= q ? ' · hasil pencarian “' + q + '”' : '' %></p>
+<div class="actions-row" style="margin-bottom:14px">
+  <% if (!r.noCreate) { %><a class="btn btn-orange" href="<%= url %>/baru">+ Tambah <%= r.singular %></a><% } %>
+  <% if (canExport) { %><a class="btn btn-line btn-sm" href="<%= url %>/export.csv">⬇ CSV</a><% } %>
+</div>
+<form class="filters" method="get">
+  <% if (r.search && r.search.length) { %><label class="fld" style="flex:1;min-width:200px"><span>Cari</span><input type="search" name="q" value="<%= q %>" maxlength="80"></label><% } %>
+  <% (r.filters || []).forEach(function (fl) { var opts = fl.options ? optionsOf(fl) : (filterOptions[fl.name] || []).map(function (o) { return { v: o.v, l: o.l }; }); %>
+    <label class="fld"><span><%= fl.label %></span><select name="<%= fl.name %>" data-autosubmit><option value="">Semua</option><% opts.forEach(function (o) { %><option value="<%= o.v %>" <%= String(activeFilters[fl.name]) === String(o.v) ? 'selected' : '' %>><%= o.l %></option><% }) %></select></label>
+  <% }) %>
+  <button class="btn btn-line" type="submit">Terapkan</button>
+  <% if (q || Object.keys(activeFilters).length) { %><a class="btn btn-line btn-sm" href="<%= url %>">Reset</a><% } %>
+</form>
+<div class="panel" style="padding:0">
+<% if (!rows.length) { %><p class="muted" style="padding:20px">Belum ada data.</p><% } else { %>
+<div class="table-wrap" style="border:0"><table class="tbl"><thead><tr><% r.list.forEach(function (c) { %><th><%= c.label %></th><% }) %><th></th></tr></thead><tbody>
+  <% rows.forEach(function (row) { var id = row[pk]; %>
+    <tr>
+      <% r.list.forEach(function (c) { var v = row[c.key]; %>
+        <td>
+        <% if (v === null || v === undefined || v === '') { %><span class="muted">—</span>
+        <% } else if (c.type === 'bool') { %><%= v ? '✔' : '—' %>
+        <% } else if (c.type === 'date') { %><span class="nowrap"><%= fmtDate(v) %></span>
+        <% } else if (c.type === 'datetime') { %><span class="nowrap small"><%= fmtDateTime(v) %></span>
+        <% } else if (c.type === 'badge') { %><span class="badge gray"><%= String(v).replace('_', ' ') %></span>
+        <% } else if (c.type === 'money') { %><span class="nowrap"><%= rupiah(v) %></span>
+        <% } else if (c.type === 'quota' || c.type === 'quotaOf') { %><%= v %> / <%= row.quota %>
+        <% } else if (c.type === 'code') { %><code class="k"><%= v %></code>
+        <% } else if (c.type === 'trunc') { %><span title="<%= v %>"><%= String(v).length > 70 ? String(v).slice(0, 69) + '…' : v %></span>
+        <% } else { %><%= v %>
+        <% } %>
+        </td>
+      <% }) %>
+      <td class="actions">
+        <% (r.rowActions || []).forEach(function (a) { if (a.when && !a.when(row)) return; %><a class="btn btn-line btn-xs" href="<%= a.href(row, base) %>" <%- a.external ? 'target="_blank" rel="noopener"' : '' %>><%= a.label %></a> <% }) %>
+        <a class="btn btn-green btn-xs" href="<%= url %>/<%= encodeURIComponent(id) %>/edit">Ubah</a>
+        <% if (!r.noDelete) { %><form method="post" action="<%= url %>/<%= encodeURIComponent(id) %>/hapus" data-confirm="Hapus data ini? Tindakan tidak dapat dibatalkan."><%- include('../partials/csrf') %><button class="btn btn-danger btn-xs" type="submit">Hapus</button></form><% } %>
+      </td>
+    </tr>
+  <% }) %>
+</tbody></table></div>
+<% } %>
+</div>
+<%- include('../partials/pager', { pg: pg, query: query }) %>

@@ -1,0 +1,130 @@
+<!DOCTYPE html>
+<html lang="<%= lang %>">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title><%= title ? title + ' · ' : '' %><%= setting('site_short', 'UPB UIKA') %></title>
+  <meta name="description" content="<%= metaDescription || lead || setting('site_tagline', '') %>">
+  <meta name="theme-color" content="#0e6a58">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Roboto:wght@300;400;500;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/css/style.css">
+  <link rel="icon" href="/img/logo-uika.png">
+</head>
+<body class="<%= bodyClass %>">
+<a class="skip-link" href="#main"><%= t('Lewati ke konten', 'Skip to content') %></a>
+
+<div class="topbar"><div class="container">
+  <span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2a7 7 0 0 0-7 7c0 5 7 13 7 13s7-8 7-13a7 7 0 0 0-7-7zm0 9.5A2.5 2.5 0 1 1 12 6.5a2.5 2.5 0 0 1 0 5z"/></svg><%= setting('address') %></span>
+  <a href="mailto:<%= setting('email') %>"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 5h20v14H2zM4 7v.5l8 5 8-5V7z"/></svg><%= setting('email') %></a>
+  <a href="tel:<%= setting('phone').replace(/[^+0-9]/g, '') %>"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6.6 10.8a15 15 0 0 0 6.6 6.6l2.2-2.2a1 1 0 0 1 1-.25 11 11 0 0 0 3.5.55 1 1 0 0 1 1 1V20a1 1 0 0 1-1 1A17 17 0 0 1 3 4a1 1 0 0 1 1-1h3.5a1 1 0 0 1 1 1 11 11 0 0 0 .55 3.5 1 1 0 0 1-.25 1z"/></svg><%= setting('phone') %></a>
+</div></div>
+<div class="langbar"><div class="container">
+  <a class="site-link" href="https://uika-bogor.ac.id" target="_blank" rel="noopener">Website UIKA ↗</a>
+  <div class="lang-switch" role="group" aria-label="<%= t('Bahasa', 'Language') %>">
+    <a href="/bahasa/id?next=<%= encodeURIComponent(currentUrl) %>" class="<%= lang === 'id' ? 'on' : '' %>" hreflang="id">ID</a>
+    <a href="/bahasa/en?next=<%= encodeURIComponent(currentUrl) %>" class="<%= lang === 'en' ? 'on' : '' %>" hreflang="en">EN</a>
+  </div>
+</div></div>
+
+<header class="site-header">
+  <div class="container header-row">
+    <a class="brand" href="/" aria-label="UPB UIKA">
+      <img src="/img/logo-uika.png" alt="Universitas Ibn Khaldun Bogor">
+      <span class="brand-sep"></span>
+      <span class="brand-unit">UPB<small><%= t('Unit Pelayanan Bahasa', 'Language Services Unit') %></small></span>
+    </a>
+    <div class="header-actions">
+      <% if (user) { %>
+        <a class="btn btn-line btn-sm" href="<%= ({admin:'/dashboard-admin-upb',instruktur:'/dashboard-instruktur',peserta:'/dashboard-peserta',mitra:'/dashboard-mitra-atau-fakultas'})[user.role] %>">Dashboard</a>
+      <% } else { %>
+        <a class="btn btn-line btn-sm" href="/masuk"><%= t('Masuk', 'Sign in') %></a>
+        <a class="btn btn-orange btn-sm" href="/daftar"><%= t('Daftar', 'Register') %></a>
+      <% } %>
+      <button class="nav-toggle" type="button" aria-expanded="false" aria-controls="mainnav" aria-label="Menu"><span></span></button>
+    </div>
+  </div>
+  <nav class="main-nav" id="mainnav" aria-label="<%= t('Menu utama', 'Main menu') %>">
+    <div class="container">
+      <ul>
+        <% sitemap.forEach(function (sec) { %>
+          <li class="<%= currentPath.indexOf(sec.path) === 0 ? 'active' : '' %>">
+            <a href="<%= sec.path %>"><%= stitle(sec) %></a>
+            <button class="sub-toggle" type="button" aria-expanded="false" aria-label="<%= t('Buka submenu', 'Open submenu') %> <%= stitle(sec) %>">▾</button>
+            <ul class="sub">
+              <% sec.children.forEach(function (c) { %><li><a href="<%= c.path %>"><%= stitle(c) %></a></li><% }) %>
+            </ul>
+          </li>
+        <% }) %>
+        <li style="margin-left:auto">
+          <form class="nav-search" action="/cari" method="get" role="search">
+            <label class="visually-hidden" for="nav-q"><%= t('Cari', 'Search') %></label>
+            <input id="nav-q" type="search" name="q" maxlength="80" placeholder="<%= t('Cari tes, program…', 'Search tests, programmes…') %>">
+            <button type="submit"><%= t('Cari', 'Go') %></button>
+          </form>
+        </li>
+      </ul>
+    </div>
+  </nav>
+</header>
+
+<main id="main">
+<% if (crumbs !== null && title) { %>
+  <section class="page-hero"><div class="container">
+    <% if (crumbs && crumbs.length) { %>
+    <nav class="crumbs" aria-label="Breadcrumb">
+      <% crumbs.forEach(function (c, i) { %>
+        <% if (i) { %><span class="sep">›</span><% } %>
+        <% if (c.href) { %><a href="<%= c.href %>"><%= c.label %></a><% } else { %><span><%= c.label %></span><% } %>
+      <% }) %>
+    </nav>
+    <% } %>
+    <h1><%= title %></h1>
+    <% if (lead) { %><p class="lead"><%= lead %></p><% } %>
+  </div></section>
+<% } %>
+<% if (flash) { %><div class="container flash-wrap"><div class="alert <%= flash.type %>" role="status"><%= flash.msg %></div></div><% } %>
+<%- body %>
+</main>
+
+<footer class="site-footer">
+  <div class="container cols">
+    <div>
+      <img class="flogo" src="/img/logo-uika.png" alt="UIKA">
+      <p><strong><%= t('Unit Pelayanan Bahasa (UPB)', 'Language Services Unit (UPB)') %></strong><br><%= setting('footer_about') %></p>
+    </div>
+    <div>
+      <h4><%= t('Layanan', 'Services') %></h4>
+      <ul>
+        <% [1,2,3,8].forEach(function (i) { %><li><a href="<%= sitemap[i].path %>"><%= stitle(sitemap[i]) %></a></li><% }) %>
+        <li><a href="/sertifikasi/cek-kelulusan-dan-validasi-sertifikat"><%= t('Validasi Sertifikat', 'Certificate Validation') %></a></li>
+      </ul>
+    </div>
+    <div>
+      <h4><%= t('Jelajahi', 'Explore') %></h4>
+      <ul>
+        <% [0,4,5,6,7].forEach(function (i) { %><li><a href="<%= sitemap[i].path %>"><%= stitle(sitemap[i]) %></a></li><% }) %>
+        <li><a href="/jadwal-dan-kegiatan/kalender.ics"><%= t('Langganan Kalender (.ics)', 'Subscribe to Calendar (.ics)') %></a></li>
+      </ul>
+    </div>
+    <div>
+      <h4><%= t('Kontak', 'Contact') %></h4>
+      <ul>
+        <li><%= setting('address') %></li>
+        <li><a href="mailto:<%= setting('email') %>"><%= setting('email') %></a></li>
+        <li><a href="tel:<%= setting('phone').replace(/[^+0-9]/g, '') %>"><%= setting('phone') %></a></li>
+        <li><%= setting('hours') %></li>
+      </ul>
+    </div>
+  </div>
+  <div class="container bottom"><span>© <%= new Date().getFullYear() %> UPB — Universitas Ibn Khaldun Bogor</span>
+    <span><a href="/profil/kebijakan-privasi-dan-integritas-akademik"><%= t('Kebijakan Privasi', 'Privacy Policy') %></a> · <a href="/sitemap.xml">Sitemap</a></span></div>
+</footer>
+
+<% var wa = setting('whatsapp').replace(/[^0-9]/g, ''); if (wa) { %>
+  <a class="wa-float" href="https://wa.me/<%= wa %>" target="_blank" rel="noopener">WhatsApp</a>
+<% } %>
+<script src="/js/app.js" defer></script>
+</body>
+</html>

@@ -1,0 +1,24 @@
+<section class="section"><div class="container">
+  <form class="filters" method="get">
+    <label class="fld"><span><%= t('Pilih tes', 'Choose test') %></span>
+      <select name="tes" data-autosubmit><option value=""><%= t('Semua tes', 'All tests') %></option><% tests.forEach(function (x) { %><option value="<%= x.id %>" <%= tes === x.id ? 'selected' : '' %>><%= x.name %></option><% }) %></select></label>
+    <noscript><button class="btn btn-green" type="submit">OK</button></noscript>
+  </form>
+  <% if (!sessions.length) { %><div class="alert info"><%= t('Belum ada sesi ujian yang dijadwalkan.', 'No exam sessions scheduled yet.') %></div><% } else { %>
+  <div class="table-wrap"><table class="tbl">
+    <thead><tr><th><%= t('Tanggal', 'Date') %></th><th><%= t('Tes', 'Test') %></th><th><%= t('Lokasi', 'Venue') %></th><th><%= t('Tutup pendaftaran', 'Registration closes') %></th><th><%= t('Biaya', 'Fee') %></th><th><%= t('Kuota', 'Quota') %></th><th></th></tr></thead>
+    <tbody>
+    <% sessions.forEach(function (s) { %>
+      <tr>
+        <td class="nowrap"><strong><%= fmtDate(s.exam_date) %></strong><br><span class="muted small"><%= s.start_time ? String(s.start_time).slice(0, 5) + ' WIB' : '' %></span></td>
+        <td><a href="/sertifikasi/katalog-tes/<%= s.test_slug %>"><%= s.test_name %></a></td>
+        <td><%= s.location || '—' %><br><span class="badge gray"><%= s.mode === 'online' ? t('Daring', 'Online') : t('Tatap muka', 'On-site') %></span></td>
+        <td class="nowrap"><%= s.reg_deadline ? fmtDate(s.reg_deadline) : '—' %></td>
+        <td class="nowrap"><%= s.fee !== null ? rupiah(s.fee) : '—' %></td>
+        <td><%- include('../partials/quota', { s: s }) %></td>
+        <td><% if (s.reg_open && s.registered < s.quota) { %><a class="btn btn-orange btn-sm" href="/sertifikasi/daftar/<%= s.id %>"><%= t('Daftar', 'Register') %></a><% } else { %><span class="badge gray"><%= s.registered >= s.quota ? t('Penuh', 'Full') : t('Ditutup', 'Closed') %></span><% } %></td>
+      </tr>
+    <% }) %>
+    </tbody></table></div>
+  <% } %>
+</div></section>

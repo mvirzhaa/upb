@@ -1,0 +1,39 @@
+<section class="section"><div class="container">
+  <% if (!archive && subs.length) { %>
+    <div class="chips"><a class="chip <%= !sub ? 'on' : '' %>" href="?"><%= t('Semua', 'All') %></a><% subs.forEach(function (s) { %><a class="chip <%= sub === s.subtype ? 'on' : '' %>" href="?sub=<%= encodeURIComponent(s.subtype) %>"><%= s.subtype %></a><% }) %></div>
+  <% } %>
+  <% if (archive && years.length) { %>
+    <div class="chips"><a class="chip <%= !tahun ? 'on' : '' %>" href="?"><%= t('Semua tahun', 'All years') %></a><% years.forEach(function (y) { %><a class="chip <%= tahun === y.y ? 'on' : '' %>" href="?tahun=<%= y.y %>"><%= y.y %></a><% }) %></div>
+  <% } %>
+  <% if (!archive) { %>
+    <h2 class="sec-title mb-2"><%= t('Akan Datang', 'Upcoming') %></h2>
+    <% if (!upcoming.length) { %><p class="muted"><%= t('Belum ada kegiatan terjadwal.', 'Nothing scheduled yet.') %></p><% } %>
+    <% upcoming.forEach(function (e) { %>
+      <div class="event"><div class="date"><b><%= fmtDate(e.start_at, { day: 'numeric', timeZone: 'Asia/Jakarta' }) %></b><span><%= fmtDate(e.start_at, { month: 'short', timeZone: 'Asia/Jakarta' }) %></span></div>
+        <div><h3><a href="/jadwal-dan-kegiatan/event/<%= e.slug %>"><%= f(e, 'title') %></a></h3><div class="meta"><% if (e.subtype) { %><span class="badge"><%= e.subtype %></span> <% } %><%= fmtDateTime(e.start_at) %> <%= e.location ? '· ' + e.location : '' %></div></div>
+        <div class="cta-col"><% if (e.registration_url) { %><a class="btn btn-orange btn-sm" href="<%= e.registration_url %>" target="_blank" rel="noopener"><%= t('Daftar', 'Register') %></a><% } %></div></div>
+    <% }) %>
+    <h2 class="sec-title mt-3 mb-2"><%= t('Terbaru Berlalu', 'Recent Past') %></h2>
+  <% } %>
+  <% if (!past.length) { %><p class="muted"><%= t('Belum ada arsip kegiatan.', 'No archived activities yet.') %></p><% } %>
+  <% if (archive) { %>
+    <div class="grid grid-3">
+      <% past.forEach(function (e) { %>
+        <div class="card">
+          <% if (e.image) { %><img class="thumb" src="<%= e.image %>" alt="" loading="lazy"><% } %>
+          <span class="meta"><%= fmtDate(e.start_at) %></span><h3><a href="/jadwal-dan-kegiatan/event/<%= e.slug %>"><%= f(e, 'title') %></a></h3>
+          <span class="badge"><%= e.type %></span>
+          <div class="foot actions-row"><% if (e.doc_url) { %><a class="btn btn-line btn-xs" href="<%= e.doc_url %>" target="_blank" rel="noopener"><%= t('Dokumentasi', 'Documentation') %></a><% } %><% if (e.gallery_url) { %><a class="btn btn-line btn-xs" href="<%= e.gallery_url %>" target="_blank" rel="noopener"><%= t('Galeri', 'Gallery') %></a><% } %></div>
+        </div>
+      <% }) %>
+    </div>
+    <%- include('../partials/pager', { pg: pg, query: query }) %>
+  <% } else { %>
+    <% past.forEach(function (e) { %>
+      <div class="event" style="opacity:.9"><div class="date" style="background:#6b7c76"><b><%= fmtDate(e.start_at, { day: 'numeric', timeZone: 'Asia/Jakarta' }) %></b><span><%= fmtDate(e.start_at, { month: 'short', timeZone: 'Asia/Jakarta' }) %></span></div>
+        <div><h3><a href="/jadwal-dan-kegiatan/event/<%= e.slug %>"><%= f(e, 'title') %></a></h3><div class="meta"><%= e.subtype || '' %> <%= e.location ? '· ' + e.location : '' %></div></div>
+        <div class="cta-col"><% if (e.doc_url) { %><a class="btn btn-line btn-xs" href="<%= e.doc_url %>" target="_blank" rel="noopener"><%= t('Dokumentasi', 'Documentation') %></a><% } %></div></div>
+    <% }) %>
+    <p><a class="btn btn-line btn-sm" href="/jadwal-dan-kegiatan/arsip-dan-dokumentasi"><%= t('Lihat arsip lengkap', 'See full archive') %> →</a></p>
+  <% } %>
+</div></section>

@@ -1,0 +1,14 @@
+<h1>Dashboard Instruktur</h1><p class="sub">Kelola absensi, skor, dan penilaian rubrik untuk kelas Anda<%= user.role === 'admin' ? ' (admin melihat semua kelas)' : '' %>.</p>
+<div class="kpis">
+  <div class="kpi"><b><%= batches.filter(function (b) { return b.status === 'running' || b.status === 'open'; }).length %></b><span>Kelas aktif / dibuka</span></div>
+  <div class="kpi"><b><%= batches.reduce(function (a, b) { return a + b.enrolled; }, 0) %></b><span>Total peserta</span></div>
+  <div class="kpi"><b><%= stats.rubrics %></b><span>Rubrik</span></div>
+  <div class="kpi"><b><%= stats.questions %></b><span>Soal di bank soal</span></div>
+</div>
+<div class="panel"><h2>Kelas Saya</h2>
+  <% if (!batches.length) { %><p class="muted">Belum ada kelas yang ditugaskan kepada Anda. Hubungi admin UPB.</p><% } else { %>
+  <div class="table-wrap"><table class="tbl"><thead><tr><th>Batch</th><th>Program</th><th>Jadwal</th><th>Peserta</th><th>Pertemuan</th><th>Status</th><th></th></tr></thead><tbody>
+    <% batches.forEach(function (b) { %><tr><td><strong><%= b.name %></strong><% if (user.role === 'admin' && b.instructor_name) { %><div class="small muted"><%= b.instructor_name %></div><% } %></td><td><%= b.program_title %></td><td class="small"><%= b.schedule_text || '' %><br><span class="muted"><%= b.start_date ? fmtDate(b.start_date) : '' %><%= b.end_date ? ' – ' + fmtDate(b.end_date) : '' %></span></td><td><%= b.enrolled %>/<%= b.quota %></td><td><%= b.sessions %></td><td><span class="badge <%= b.status === 'running' ? 'blue' : (b.status === 'open' ? '' : 'gray') %>"><%= b.status %></span></td><td class="actions"><a class="btn btn-green btn-xs" href="/dashboard-instruktur/batch/<%= b.id %>">Kelola</a></td></tr><% }) %>
+  </tbody></table></div>
+  <% } %>
+</div>

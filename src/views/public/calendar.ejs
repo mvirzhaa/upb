@@ -1,0 +1,33 @@
+<section class="section"><div class="container">
+  <% var types = [['', t('Semua', 'All')], ['pelatihan', t('Pelatihan', 'Training')], ['sertifikasi', t('Sertifikasi', 'Certification')], ['workshop', 'Workshop'], ['placement', 'Placement'], ['kompetisi', t('Kompetisi', 'Competition')]]; %>
+  <div class="chips">
+    <% types.forEach(function (x) { %><a class="chip <%= jenis === x[0] ? 'on' : '' %>" href="?bulan=<%= ym %><%= x[0] ? '&jenis=' + x[0] : '' %>"><%= x[1] %></a><% }) %>
+    <a class="chip" href="/jadwal-dan-kegiatan/kalender.ics">⬇ .ics</a>
+  </div>
+  <div class="month-nav">
+    <a class="btn btn-line btn-sm" href="?bulan=<%= prevYm %><%= jenis ? '&jenis=' + jenis : '' %>">‹ <%= t('Sebelumnya', 'Previous') %></a>
+    <h2><%= monthLabel %></h2>
+    <a class="btn btn-line btn-sm" href="?bulan=<%= nextYm %><%= jenis ? '&jenis=' + jenis : '' %>"><%= t('Berikutnya', 'Next') %> ›</a>
+  </div>
+  <div style="overflow-x:auto">
+  <table class="cal" aria-label="<%= monthLabel %>">
+    <thead><tr><% (lang === 'en' ? ['Mon','Tue','Wed','Thu','Fri','Sat','Sun'] : ['Sen','Sel','Rab','Kam','Jum','Sab','Min']).forEach(function (d) { %><th scope="col"><%= d %></th><% }) %></tr></thead>
+    <tbody>
+    <% weeks.forEach(function (w) { %><tr><% w.forEach(function (c) { %>
+      <% if (!c) { %><td class="off"></td><% } else { %>
+        <td class="<%= c.today ? 'today' : '' %>"><span class="d"><%= c.day %></span>
+          <% c.items.slice(0, 3).forEach(function (it) { %><a class="ev <%= it.cat %>" href="<%= it.href %>" title="<%= it.title %>"><%= it.title %></a><% }) %>
+          <% if (c.items.length > 3) { %><span class="muted">+<%= c.items.length - 3 %></span><% } %></td>
+      <% } %>
+    <% }) %></tr><% }) %>
+    </tbody>
+  </table></div>
+  <div class="legend"><span><i style="background:#137a65"></i><%= t('Pelatihan', 'Training') %></span><span><i style="background:#e08a0a"></i><%= t('Sertifikasi', 'Certification') %></span><span><i style="background:#1f6fb2"></i>Workshop</span><span><i style="background:#7b4fa3"></i>Placement</span><span><i style="background:#c0392b"></i><%= t('Kompetisi', 'Competition') %></span></div>
+
+  <h2 class="sec-title mt-3 mb-2"><%= t('Daftar Agenda Bulan Ini', 'This Month’s Agenda') %></h2>
+  <% if (!items.length) { %><p class="muted"><%= t('Tidak ada agenda pada bulan ini.', 'No agenda this month.') %></p><% } %>
+  <% items.forEach(function (it) { %>
+    <div class="event"><div class="date"><b><%= it.d.slice(8, 10) %></b><span><%= fmtDate(it.d, { month: 'short', timeZone: 'Asia/Jakarta' }) %></span></div>
+      <div><h3><a href="<%= it.href %>"><%= it.title %></a></h3><div class="meta"><span class="ev <%= it.cat %>" style="display:inline-block;padding:0 8px;border-radius:999px;color:#fff;font-size:.75rem"><%= it.cat %></span> <%= it.tm ? it.tm + ' WIB' : '' %> <%= it.loc ? '· ' + it.loc : '' %></div></div><div></div></div>
+  <% }) %>
+</div></section>

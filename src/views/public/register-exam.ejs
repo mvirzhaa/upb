@@ -1,0 +1,36 @@
+<section class="section"><div class="container">
+  <div class="two" style="grid-template-columns:1.6fr 1fr">
+    <div>
+      <% if (errors.length) { %><div class="alert error" role="alert"><ul><% errors.forEach(function (e) { %><li><%= e %></li><% }) %></ul></div><% } %>
+      <% if (!(s.reg_open && s.registered < s.quota)) { %>
+        <div class="alert warn"><%= s.registered >= s.quota ? t('Kuota sesi ini sudah penuh.', 'This session is full.') : t('Pendaftaran sesi ini sudah ditutup.', 'Registration for this session is closed.') %> <a href="/sertifikasi/jadwal-dan-kuota-ujian"><%= t('Lihat sesi lain', 'See other sessions') %></a></div>
+      <% } else { %>
+      <form class="form" method="post" data-once>
+        <%- include('../partials/csrf') %>
+        <div class="hp" aria-hidden="true"><label>Website <input type="text" name="website" tabindex="-1" autocomplete="off"></label></div>
+        <label class="fld"><span class="req"><%= t('Nama lengkap (sesuai identitas/ijazah)', 'Full name (as on ID/diploma)') %></span><input type="text" name="name" required maxlength="120" value="<%= form.name || (user ? user.name : '') %>"></label>
+        <div class="row">
+          <label class="fld"><span class="req">Email</span><input type="email" name="email" required value="<%= form.email || (user ? user.email : '') %>"></label>
+          <label class="fld"><span class="req"><%= t('WhatsApp / HP', 'Phone / WhatsApp') %></span><input type="tel" name="phone" required value="<%= form.phone || (user && user.phone) || '' %>"></label>
+        </div>
+        <div class="row">
+          <label class="fld"><span><%= t('NIM / No. identitas', 'Student / ID number') %></span><input type="text" name="nim" maxlength="30" value="<%= form.nim || (user && user.nim) || '' %>"></label>
+          <label class="fld"><span><%= t('Fakultas', 'Faculty') %></span><select name="faculty_id"><option value=""><%= t('— pilih / bukan mahasiswa UIKA —', '— choose / not a UIKA student —') %></option>
+            <% faculties.forEach(function (fc) { %><option value="<%= fc.id %>" <%= String(form.faculty_id || (user && user.faculty_id) || '') === String(fc.id) ? 'selected' : '' %>><%= f(fc, 'name') %></option><% }) %></select></label>
+        </div>
+        <label class="fld"><span><%= t('Institusi (bila bukan mahasiswa UIKA)', 'Institution (if not a UIKA student)') %></span><input type="text" name="institution" maxlength="120" value="<%= form.institution || '' %>"></label>
+        <label class="check"><input type="checkbox" name="agree" value="1" required><span><%= t('Saya menyetujui ketentuan ujian dan', 'I agree to the exam rules and the') %> <a href="/profil/kebijakan-privasi-dan-integritas-akademik" target="_blank" rel="noopener"><%= t('kebijakan privasi & integritas akademik', 'privacy & academic integrity policy') %></a>.</span></label>
+        <div><button class="btn btn-orange" type="submit"><%= t('Kirim Pendaftaran', 'Submit Registration') %></button></div>
+      </form>
+      <% } %>
+    </div>
+    <aside class="panel">
+      <h2 style="font-size:1.05rem"><%= t('Ringkasan Sesi', 'Session Summary') %></h2>
+      <p><strong><%= s.test_name %></strong><br><%= fmtDate(s.exam_date) %> <%= s.start_time ? '· ' + String(s.start_time).slice(0, 5) + ' WIB' : '' %></p>
+      <p class="small muted"><%= s.location || '' %> · <%= s.mode === 'online' ? t('Daring', 'Online') : t('Tatap muka', 'On-site') %></p>
+      <%- include('../partials/quota', { s: s }) %>
+      <% if (s.fee !== null) { %><p class="mt-2"><%= t('Biaya', 'Fee') %>: <strong><%= rupiah(s.fee) %></strong></p><% } %>
+      <% if (s.reg_deadline) { %><p class="small muted"><%= t('Pendaftaran ditutup', 'Registration closes') %>: <%= fmtDate(s.reg_deadline) %></p><% } %>
+    </aside>
+  </div>
+</div></section>

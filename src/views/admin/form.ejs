@@ -1,0 +1,47 @@
+<p class="small"><a href="<%= url %>">← <%= r.label %></a></p>
+<h1><%= title %></h1>
+<%- include('../partials/errors') %>
+<% var pk = r.pk || 'id'; var hasFile = r.fields.some(function (f) { return f.type === 'image' || f.type === 'file'; });
+   var action = isNew ? url + '/baru' : url + '/' + encodeURIComponent(row[pk]) + '/edit'; action += '?_csrf=' + encodeURIComponent(csrfToken()); %>
+<% if (!isNew && r.showReadonly && r.showReadonly.length) { %>
+  <dl class="readonly-info"><% r.showReadonly.forEach(function (k) { if (row[k] === null || row[k] === undefined || row[k] === '') return; %><dt><%= k.replace(/_/g, ' ') %></dt><dd><%= row[k] %></dd><% }) %></dl>
+<% } %>
+<div class="panel">
+<form class="form" method="post" action="<%= action %>" <%- hasFile ? 'enctype="multipart/form-data"' : '' %> autocomplete="off">
+  <%- include('../partials/csrf') %>
+  <% r.fields.forEach(function (f) {
+       if (f.virtual) return;
+       var v = row[f.name]; var ro = f.readonly || (f.readonlyOnEdit && !isNew);
+       var lab = f.label || f.name; var req = f.required ? 'req' : ''; var id = 'f_' + f.name; %>
+    <% if (f.type === 'checkbox') { %>
+      <label class="check"><input type="checkbox" name="<%= f.name %>" value="1" <%= (v === true || v === 't' || v === 'on' || v === '1' || v === 1) ? 'checked' : '' %> <%= ro ? 'disabled' : '' %>><span><strong><%= lab %></strong><% if (f.help) { %><br><span class="muted small"><%= f.help %></span><% } %></span></label>
+    <% } else { %>
+      <div class="fld">
+        <label for="<%= id %>"><span class="<%= req %>"><%= lab %></span></label>
+        <% if (f.type === 'textarea' || f.type === 'html') { %>
+          <textarea id="<%= id %>" name="<%= f.name %>" rows="<%= f.rows || (f.type === 'html' ? 14 : 4) %>" <%= f.required ? 'required' : '' %> <%= ro ? 'readonly' : '' %> <%- f.type === 'html' ? 'spellcheck="true"' : '' %>><%= v === null || v === undefined ? '' : v %></textarea>
+        <% } else if (f.type === 'select') { var opts = optionsOf(f); %>
+          <select id="<%= id %>" name="<%= f.name %>" <%= f.required ? 'required' : '' %> <%= ro ? 'disabled' : '' %>><% if (!f.required) { %><option value="">—</option><% } %><% opts.forEach(function (o) { %><option value="<%= o.v %>" <%= String(v) === String(o.v) ? 'selected' : '' %>><%= o.l %></option><% }) %></select>
+        <% } else if (f.type === 'fk') { %>
+          <select id="<%= id %>" name="<%= f.name %>" <%= f.required ? 'required' : '' %> <%= ro ? 'disabled' : '' %>><option value="">—</option><% (options[f.name] || []).forEach(function (o) { %><option value="<%= o.v %>" <%= String(v) === String(o.v) ? 'selected' : '' %>><%= o.l %></option><% }) %></select>
+        <% } else if (f.type === 'image' || f.type === 'file') { %>
+          <% if (v) { %><div class="small" style="margin-bottom:6px"><% if (f.type === 'image') { %><img src="<%= v %>" alt="" style="max-height:80px;border-radius:6px;display:block;margin-bottom:4px"><% } %><a href="<%= v %>" target="_blank" rel="noopener"><%= v %></a> <label class="check" style="display:inline-flex"><input type="checkbox" name="_remove_<%= f.name %>" value="1"> hapus</label></div><% } %>
+          <input id="<%= id %>" type="file" name="<%= f.name %>" <%- f.type === 'image' ? 'accept="image/png,image/jpeg,image/webp,image/gif"' : '' %>>
+        <% } else if (f.type === 'password') { %>
+          <input id="<%= id %>" type="password" name="<%= f.name %>" minlength="8" autocomplete="new-password" <%= f.required && isNew ? 'required' : '' %> placeholder="<%= isNew ? '' : 'kosongkan bila tidak diubah' %>">
+        <% } else {
+             var itype = ({ number: 'number', date: 'date', datetime: 'datetime-local', time: 'time', email: 'email', url: 'text' })[f.type] || 'text';
+             var val = v === null || v === undefined ? '' : v;
+             if (f.type === 'datetime') val = val ? dtLocal(val) : '';
+             if (f.type === 'time') val = String(val).slice(0, 5);
+             if (f.type === 'date' && val && val.toISOString) val = val.toISOString().slice(0, 10); %>
+          <input id="<%= id %>" type="<%= itype %>" name="<%= f.name %>" value="<%= val %>" <%- f.type === 'number' ? 'step="any"' : '' %> <%= f.required ? 'required' : '' %> <%= ro ? 'readonly' : '' %> <%- f.list ? 'list="dl_' + f.name + '"' : '' %> maxlength="<%= f.type === 'text' ? 300 : 500 %>">
+          <% if (f.list) { %><datalist id="dl_<%= f.name %>"><% f.list.forEach(function (x) { %><option value="<%= x %>"><% }) %></datalist><% } %>
+        <% } %>
+        <% if (f.help) { %><span class="muted small"><%= f.help %></span><% } %>
+      </div>
+    <% } %>
+  <% }) %>
+  <div class="actions-row"><button class="btn btn-green" type="submit">Simpan</button> <a class="btn btn-line" href="<%= url %>">Batal</a></div>
+</form>
+</div>

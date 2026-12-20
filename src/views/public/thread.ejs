@@ -1,0 +1,19 @@
+<section class="section"><div class="container" style="max-width:860px">
+  <div class="panel">
+    <p class="small muted"><strong><%= thread.author_label %></strong> · <%= fmtDateTime(thread.created_at) %><%= thread.language ? ' · ' + thread.language : '' %></p>
+    <p class="pre mb-0"><%= thread.body %></p>
+  </div>
+  <h2 class="sec-title mt-3 mb-2" id="balasan"><%= replies.length %> <%= t('Balasan', 'Replies') %></h2>
+  <% replies.forEach(function (r) { %>
+    <div class="reply"><p class="small muted"><strong><%= r.author_label %></strong> <%= r.role === 'instruktur' ? '· ' + t('Instruktur', 'Instructor') : (r.role === 'admin' ? '· Admin' : '') %> · <%= fmtDateTime(r.created_at) %></p><p class="pre mb-0"><%= r.body %></p></div>
+  <% }) %>
+  <% if (!user) { %>
+    <p><a class="btn btn-orange btn-sm" href="/masuk?next=<%= encodeURIComponent(currentUrl) %>"><%= t('Masuk untuk membalas', 'Sign in to reply') %></a></p>
+  <% } else { %>
+    <form class="form mt-2" method="post" action="<%= forumPath %>/<%= thread.id %>/balas" data-once>
+      <%- include('../partials/csrf') %>
+      <label class="fld"><span class="req"><%= t('Balasan Anda', 'Your reply') %></span><textarea name="body" rows="4" required maxlength="3000"></textarea></label>
+      <div><button class="btn btn-green" type="submit"><%= t('Kirim Balasan', 'Post Reply') %></button> <a class="btn btn-line" href="<%= forumPath %>">← <%= t('Kembali ke forum', 'Back to forum') %></a></div>
+    </form>
+  <% } %>
+</div></section>

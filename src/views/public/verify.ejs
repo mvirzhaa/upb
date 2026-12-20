@@ -1,0 +1,32 @@
+<section class="section"><div class="container" style="max-width:820px">
+  <form class="filters" method="get" role="search">
+    <label class="fld" style="flex:1;min-width:260px"><span><%= t('Kode sertifikat', 'Certificate code') %></span>
+      <input type="text" name="kode" value="<%= code %>" placeholder="UPB-XXXXXXXXXX" maxlength="40" required autocomplete="off"></label>
+    <button class="btn btn-green" type="submit"><%= t('Periksa', 'Verify') %></button>
+  </form>
+  <p class="small muted"><%= t('Kode tercetak pada sertifikat atau dapat dipindai lewat QR. Verifikasi ini ditujukan bagi rektorat, mitra, dan pemberi beasiswa.', 'The code is printed on the certificate or can be scanned via QR. This check is intended for the university, partners and scholarship providers.') %></p>
+  <% if (searched && !cert) { %>
+    <div class="alert error" role="alert"><strong><%= t('Tidak ditemukan.', 'Not found.') %></strong> <%= t('Kode', 'Code') %> “<%= code %>” <%= t('tidak terdaftar pada sistem UPB. Periksa kembali penulisan kode atau hubungi kami.', 'is not registered in the UPB system. Check the code or contact us.') %></div>
+  <% } %>
+  <% if (cert) { %>
+    <div class="verify <%= state === 'valid' ? '' : state %>" role="status">
+      <h2 style="margin:0">
+        <% if (state === 'valid') { %>✔ <%= t('Sertifikat VALID', 'Certificate VALID') %><% } else if (state === 'revoked') { %>✖ <%= t('Sertifikat DICABUT', 'Certificate REVOKED') %><% } else { %>⚠ <%= t('Sertifikat KEDALUWARSA', 'Certificate EXPIRED') %><% } %>
+      </h2>
+      <div class="two" style="grid-template-columns:1fr auto;align-items:start">
+        <dl>
+          <dt><%= t('Kode', 'Code') %></dt><dd><%= cert.code %></dd>
+          <dt><%= t('Nama pemegang', 'Holder') %></dt><dd><%= cert.holder_name %></dd>
+          <% if (cert.nim) { %><dt>NIM / ID</dt><dd><%= maskNim(cert.nim) %></dd><% } %>
+          <dt><%= t('Tes', 'Test') %></dt><dd><%= cert.test_name %></dd>
+          <dt><%= t('Skor / hasil', 'Score / result') %></dt><dd><%= cert.score || '—' %> <%= cert.level_label ? '(' + cert.level_label + ')' : '' %></dd>
+          <dt><%= t('Tanggal terbit', 'Issued') %></dt><dd><%= fmtDate(cert.issued_date) %></dd>
+          <dt><%= t('Berlaku sampai', 'Valid until') %></dt><dd><%= cert.valid_until ? fmtDate(cert.valid_until) : t('Tidak dibatasi', 'No expiry') %></dd>
+        </dl>
+        <div class="qr-box"><img src="/sertifikasi/qr/<%= cert.code %>.svg" alt="QR <%= cert.code %>" width="160" height="160"><div class="small muted">QR</div></div>
+      </div>
+      <% if (state !== 'valid') { %><p class="small"><%= t('Sertifikat ini tidak dapat dipakai sebagai bukti kemampuan bahasa. Hubungi UPB untuk klarifikasi.', 'This certificate cannot be used as proof of language proficiency. Contact UPB for clarification.') %></p><% } %>
+    </div>
+    <p class="mt-2"><a class="btn btn-line btn-sm" href="/layanan-dan-bantuan/pengajuan-surat-keterangan-dan-legalisir?"><%= t('Ajukan surat keterangan / legalisir', 'Request a letter / legalisation') %></a></p>
+  <% } %>
+</div></section>

@@ -1,0 +1,53 @@
+<section class="section"><div class="container" style="max-width:860px">
+  <% if (result) { %>
+    <div class="result-box" role="status">
+      <div><%= mode === 'placement' ? t('Perkiraan level Anda', 'Your estimated level') : t('Skor latihan', 'Practice score') %> — <%= bahasa %></div>
+      <div class="big"><%= mode === 'placement' ? result.level : result.percent + '%' %></div>
+      <div><%= result.correct %> / <%= result.total %> <%= t('benar', 'correct') %> (<%= result.percent %>%)</div>
+    </div>
+    <% if (mode === 'placement') { %>
+      <div class="panel">
+        <h2><%= t('Rekomendasi Program', 'Recommended Programmes') %></h2>
+        <% if (result.programs.length) { %><div class="grid grid-2"><% result.programs.forEach(function (p) { %><a class="card plain" href="/pelatihan/program/<%= p.slug %>"><span class="badge"><%= p.category %></span><h3><%= f(p, 'title') %></h3><span class="meta"><%= p.level || '' %></span></a><% }) %></div>
+        <% } else { %><p class="muted"><%= t('Lihat daftar program kami.', 'See our programme list.') %> <a href="/pelatihan"><%= t('Program pelatihan', 'Training programmes') %></a></p><% } %>
+        <p class="small muted mt-2"><%= t('Hasil ini indikatif. Untuk skor resmi, ikuti ujian sertifikasi UPB.', 'This result is indicative. For an official score, take a UPB certification exam.') %> <a href="/sertifikasi/jadwal-dan-kuota-ujian"><%= t('Lihat jadwal ujian', 'See exam schedule') %></a></p>
+      </div>
+    <% } %>
+    <% if (mode === 'latihan') { %>
+      <% questions.forEach(function (q, i) { var chosen = result.answers[q.id]; var ok = chosen === q.answer; %>
+        <div class="quiz-q <%= ok ? 'ok' : 'bad' %>">
+          <div class="qn"><%= i + 1 %>. <%= q.question %></div>
+          <% ['a','b','c','d'].forEach(function (k) { %><div class="opt <%= k === q.answer ? 'correct' : (k === chosen ? 'wrong' : '') %>" style="padding:5px 10px;border-radius:8px"><strong><%= k.toUpperCase() %>.</strong> <%= q['opt_' + k] %> <%= k === q.answer ? '✓' : (k === chosen ? '✗' : '') %></div><% }) %>
+          <% if (q.explanation) { %><p class="small muted mt-1 mb-0"><strong><%= t('Pembahasan', 'Explanation') %>:</strong> <%= q.explanation %></p><% } %>
+        </div>
+      <% }) %>
+    <% } %>
+    <p class="actions-row"><a class="btn btn-green" href="<%= action %>?bahasa=<%= encodeURIComponent(bahasa) %>"><%= t('Ulangi dengan soal baru', 'Retry with new questions') %></a><a class="btn btn-line" href="<%= action %>"><%= t('Pilih bahasa lain', 'Choose another language') %></a></p>
+  <% } else { %>
+    <% if (mode === 'latihan' && typeof skills !== 'undefined' && (skills.length > 1 || levels.length > 1)) { %>
+      <form class="filters" method="get"><input type="hidden" name="bahasa" value="<%= bahasa %>">
+        <label class="fld"><span>Skill</span><select name="skill" data-autosubmit><option value=""><%= t('Semua', 'All') %></option><% skills.forEach(function (x) { %><option <%= skill === x ? 'selected' : '' %>><%= x %></option><% }) %></select></label>
+        <label class="fld"><span>Level</span><select name="level" data-autosubmit><option value=""><%= t('Semua', 'All') %></option><% levels.forEach(function (x) { %><option <%= level === x ? 'selected' : '' %>><%= x %></option><% }) %></select></label>
+      </form>
+    <% } %>
+    <% if (!questions.length) { %><div class="alert info"><%= t('Tidak ada soal untuk filter ini.', 'No questions for this filter.') %></div><% } else { %>
+    <form class="quiz" method="post" action="<%= action %>" data-once>
+      <%- include('../partials/csrf') %>
+      <input type="hidden" name="bahasa" value="<%= bahasa %>">
+      <input type="hidden" name="qids" value="<%= questions.map(function (q) { return q.id; }).join(',') %>">
+      <% questions.forEach(function (q, i) { %>
+        <fieldset class="quiz-q" style="margin-left:0;margin-right:0">
+          <legend class="visually-hidden"><%= t('Soal', 'Question') %> <%= i + 1 %></legend>
+          <div class="qn"><%= i + 1 %>. <%= q.question %> <span class="badge gray"><%= q.level %></span></div>
+          <% ['a','b','c','d'].forEach(function (k) { %><label class="opt"><input type="radio" name="q_<%= q.id %>" value="<%= k %>"><span><strong><%= k.toUpperCase() %>.</strong> <%= q['opt_' + k] %></span></label><% }) %>
+        </fieldset>
+      <% }) %>
+      <% if (mode === 'placement' && !user) { %>
+        <div class="panel"><h2 style="font-size:1rem"><%= t('Opsional: simpan hasil', 'Optional: save your result') %></h2>
+          <div class="row"><label class="fld"><span><%= t('Nama', 'Name') %></span><input type="text" name="name" maxlength="120"></label><label class="fld"><span>Email</span><input type="email" name="email" maxlength="254"></label></div></div>
+      <% } %>
+      <button class="btn btn-orange" type="submit"><%= t('Kirim Jawaban', 'Submit Answers') %></button>
+    </form>
+    <% } %>
+  <% } %>
+</div></section>

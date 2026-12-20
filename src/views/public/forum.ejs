@@ -1,0 +1,37 @@
+<section class="section"><div class="container">
+  <div class="chips">
+    <a class="chip <%= !kat ? 'on' : '' %>" href="?"><%= t('Semua', 'All') %></a>
+    <a class="chip <%= kat === 'peer-learning' ? 'on' : '' %>" href="?kat=peer-learning">Peer Learning</a>
+    <a class="chip <%= kat === 'language-buddy' ? 'on' : '' %>" href="?kat=language-buddy">Language Buddy</a>
+    <% langs.forEach(function (l) { %><a class="chip <%= bahasa === l.language ? 'on' : '' %>" href="?bahasa=<%= encodeURIComponent(l.language) %><%= kat ? '&kat=' + kat : '' %>"><%= l.language %></a><% }) %>
+  </div>
+  <div class="two" style="grid-template-columns:1.7fr 1fr">
+    <div>
+      <% if (!threads.length) { %><div class="alert info"><%= t('Belum ada topik. Jadilah yang pertama memulai diskusi!', 'No topics yet. Be the first to start a discussion!') %></div><% } %>
+      <% threads.forEach(function (th) { %>
+        <div class="thread">
+          <div class="actions-row"><% if (th.pinned) { %><span class="badge orange">📌</span><% } %><span class="badge"><%= th.category === 'language-buddy' ? 'Language Buddy' : 'Peer Learning' %></span><% if (th.language) { %><span class="badge gray"><%= th.language %></span><% } %></div>
+          <h3><a href="<%= forumPath %>/<%= th.id %>"><%= th.title %></a></h3>
+          <div class="small muted"><%= th.author_label %> · <%= fmtDateTime(th.created_at) %> · <%= th.replies %> <%= t('balasan', 'replies') %></div>
+        </div>
+      <% }) %>
+    </div>
+    <aside class="panel">
+      <h2 style="font-size:1.05rem"><%= t('Mulai Topik Baru', 'Start a New Topic') %></h2>
+      <% if (!user) { %>
+        <p class="small muted"><%= t('Masuk atau daftar untuk ikut berdiskusi.', 'Sign in or register to join the discussion.') %></p>
+        <a class="btn btn-orange btn-sm" href="/masuk?next=<%= encodeURIComponent(currentUrl) %>"><%= t('Masuk', 'Sign in') %></a>
+      <% } else { %>
+        <form class="form" method="post" action="<%= forumPath %>" data-once>
+          <%- include('../partials/csrf') %>
+          <label class="fld"><span class="req"><%= t('Jenis', 'Type') %></span><select name="category"><option value="peer-learning">Peer Learning</option><option value="language-buddy">Language Buddy</option></select></label>
+          <label class="fld"><span><%= t('Bahasa', 'Language') %></span><input type="text" name="language" maxlength="60" list="forum-langs"><datalist id="forum-langs"><% ['Inggris','Jepang','Mandarin','Korea','Arab','Indonesia (BIPA)'].forEach(function (x) { %><option value="<%= x %>"><% }) %></datalist></label>
+          <label class="fld"><span class="req"><%= t('Judul', 'Title') %></span><input type="text" name="title" required minlength="5" maxlength="140"></label>
+          <label class="fld"><span class="req"><%= t('Isi', 'Message') %></span><textarea name="body" rows="5" required minlength="10" maxlength="4000"></textarea></label>
+          <button class="btn btn-green" type="submit"><%= t('Kirim', 'Post') %></button>
+        </form>
+      <% } %>
+      <p class="small muted mt-2"><%= t('Jaga etika berdiskusi: sopan, tanpa data pribadi, dan hormati integritas akademik.', 'Keep it civil, share no personal data, and respect academic integrity.') %></p>
+    </aside>
+  </div>
+</div></section>

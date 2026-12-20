@@ -1,0 +1,13 @@
+<% if (pg && pg.pages > 1) {
+  var qs = Object.assign({}, query || {}); delete qs.page;
+  var base = Object.keys(qs).filter(function (k) { return qs[k] !== '' && qs[k] != null; }).map(function (k) { return encodeURIComponent(k) + '=' + encodeURIComponent(qs[k]); }).join('&');
+  var href = function (n) { return '?' + (base ? base + '&' : '') + 'page=' + n; };
+%>
+<nav class="pager" aria-label="Pagination">
+  <% if (pg.page > 1) { %><a href="<%= href(pg.page - 1) %>">‹</a><% } %>
+  <% for (var i = 1; i <= pg.pages; i++) { if (i === 1 || i === pg.pages || Math.abs(i - pg.page) <= 2) { %>
+    <% if (i === pg.page) { %><span class="cur"><%= i %></span><% } else { %><a href="<%= href(i) %>"><%= i %></a><% } %>
+  <% } else if (Math.abs(i - pg.page) === 3) { %><span>…</span><% } } %>
+  <% if (pg.page < pg.pages) { %><a href="<%= href(pg.page + 1) %>">›</a><% } %>
+</nav>
+<% } %>

@@ -1,0 +1,19 @@
+<section class="section"><div class="container">
+  <div class="two" style="grid-template-columns:1.7fr 1fr">
+    <div class="prose">
+      <% if (e.image) { %><img src="<%= e.image %>" alt="<%= f(e, 'title') %>"><% } %>
+      <% if (f(e, 'description')) { %><%- f(e, 'description') %><% } else { %><p class="muted"><%= t('Deskripsi belum tersedia.', 'No description yet.') %></p><% } %>
+    </div>
+    <aside class="panel">
+      <h2 style="font-size:1.05rem"><%= t('Detail Kegiatan', 'Event Details') %></h2>
+      <p><span class="badge"><%= e.type %></span> <% if (e.subtype) { %><span class="badge gray"><%= e.subtype %></span><% } %></p>
+      <p><strong><%= t('Waktu', 'Time') %>:</strong><br><%= fmtDateTime(e.start_at) %><%= e.end_at ? ' – ' + fmtTime(e.end_at) + ' WIB' : '' %></p>
+      <% if (e.location) { %><p><strong><%= t('Lokasi', 'Venue') %>:</strong><br><%= e.location %></p><% } %>
+      <div class="actions-row">
+        <% if (e.registration_url) { %><a class="btn btn-orange btn-sm" href="<%= e.registration_url %>" target="_blank" rel="noopener"><%= t('Daftar', 'Register') %></a><% } %>
+        <% if (e.doc_url) { %><a class="btn btn-line btn-sm" href="<%= e.doc_url %>" target="_blank" rel="noopener"><%= t('Dokumentasi', 'Documentation') %></a><% } %>
+        <% if (e.gallery_url) { %><a class="btn btn-line btn-sm" href="<%= e.gallery_url %>" target="_blank" rel="noopener"><%= t('Galeri', 'Gallery') %></a><% } %>
+      </div>
+    </aside>
+  </div>
+</div></section>

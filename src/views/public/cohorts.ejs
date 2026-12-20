@@ -1,0 +1,13 @@
+<section class="section"><div class="container">
+  <% if (!cohorts.length) { %><div class="alert info"><%= t('Belum ada data angkatan.', 'No cohort data yet.') %></div><% } %>
+  <div class="grid grid-3">
+    <% cohorts.forEach(function (c) { %>
+      <a class="card" href="/peserta-dan-komunitas/direktori-peserta-aktif?angkatan=<%= c.id %>">
+        <span class="num"><%= c.total %></span>
+        <h3><%= c.name %> <%= c.year ? '(' + c.year + ')' : '' %></h3>
+        <p class="meta"><%= f(c, 'description') %></p>
+        <span class="foot small muted"><%= c.total %> <%= t('peserta', 'participants') %> · <%= c.achievements %> <%= t('capaian publik', 'public achievements') %></span>
+      </a>
+    <% }) %>
+  </div>
+</div></section>

@@ -1,0 +1,19 @@
+<p class="small"><a href="<%= adminBase %>/sertifikat">← Sertifikat</a></p>
+<h1>Terbitkan Sertifikat</h1>
+<%- include('../partials/errors') %>
+<% if (reg) { %><div class="readonly-info"><dt>Pendaftaran</dt><dd><%= reg.reg_code %> — <%= reg.name %></dd><dt>Tes</dt><dd><%= reg.test_name %> · <%= fmtDate(reg.exam_date) %></dd></div><% } %>
+<div class="panel">
+  <form class="form" method="post" action="<%= adminBase %>/sertifikat/terbitkan">
+    <%- include('../partials/csrf') %>
+    <input type="hidden" name="registration_id" value="<%= form.registration_id || '' %>">
+    <label class="fld"><span class="req">Nama pemegang (sesuai identitas)</span><input type="text" name="holder_name" required maxlength="120" value="<%= form.holder_name || '' %>"></label>
+    <div class="row"><label class="fld"><span>NIM / No. identitas</span><input type="text" name="nim" maxlength="40" value="<%= form.nim || '' %>"></label>
+      <label class="fld"><span class="req">Tes</span><select name="test_id" required><option value="">— pilih —</option><% tests.forEach(function (x) { %><option value="<%= x.id %>" <%= String(form.test_id || '') === String(x.id) ? 'selected' : '' %>><%= x.name %></option><% }) %></select></label></div>
+    <div class="row"><label class="fld"><span class="req">Skor / hasil</span><input type="text" name="score" required maxlength="40" value="<%= form.score || '' %>"></label>
+      <label class="fld"><span>Level / predikat</span><input type="text" name="level_label" maxlength="60" value="<%= form.level_label || '' %>" placeholder="mis. B2 / N3"></label></div>
+    <div class="row"><label class="fld"><span class="req">Tanggal terbit</span><input type="date" name="issued_date" required value="<%= today || '' %>"></label>
+      <label class="fld"><span>Berlaku sampai</span><input type="date" name="valid_until" value="<%= validUntil || '' %>"></label></div>
+    <p class="small muted">Kode verifikasi acak dibuat otomatis. Pastikan skor sesuai berita acara resmi sebelum menerbitkan.</p>
+    <div><button class="btn btn-green" type="submit">Terbitkan</button> <a class="btn btn-line" href="<%= adminBase %>/sertifikat">Batal</a></div>
+  </form>
+</div>

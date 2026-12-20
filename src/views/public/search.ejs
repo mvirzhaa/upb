@@ -1,0 +1,20 @@
+<section class="section"><div class="container">
+  <form class="filters" action="/cari" method="get" role="search">
+    <label class="fld" style="flex:2;min-width:240px"><span><%= t('Kata kunci', 'Keyword') %></span><input type="search" name="q" value="<%= q %>" maxlength="80" minlength="2" required></label>
+    <label class="fld"><span><%= t('Cari di', 'Search in') %></span>
+      <select name="jenis"><option value=""><%= t('Semua', 'All') %></option>
+        <% [['tes', t('Tes', 'Tests')], ['program', t('Program', 'Programmes')], ['kegiatan', t('Kegiatan', 'Activities')], ['halaman', t('Halaman & FAQ', 'Pages & FAQ')]].forEach(function (o) { %><option value="<%= o[0] %>" <%= jenis === o[0] ? 'selected' : '' %>><%= o[1] %></option><% }) %></select></label>
+    <button class="btn btn-green" type="submit"><%= t('Cari', 'Search') %></button>
+  </form>
+  <% if (q.length < 2) { %><p class="muted"><%= t('Ketik minimal 2 karakter.', 'Type at least 2 characters.') %></p>
+  <% } else if (!total) { %><div class="alert info"><%= t('Tidak ada hasil untuk', 'No results for') %> “<%= q %>”.</div>
+  <% } else { %>
+    <p class="muted"><%= total %> <%= t('hasil untuk', 'results for') %> “<%= q %>”</p>
+    <% if (r.tests.length) { %><h2 class="sec-title mt-3 mb-2"><%= t('Tes', 'Tests') %></h2><div class="grid grid-3"><% r.tests.forEach(function (x) { %><a class="card" href="/sertifikasi/katalog-tes/<%= x.slug %>"><span class="badge"><%= x.category %></span><h3><%= x.name %></h3><p class="meta"><%= f(x, 'description') %></p></a><% }) %></div><% } %>
+    <% if (r.programs.length) { %><h2 class="sec-title mt-3 mb-2"><%= t('Program Pelatihan', 'Programmes') %></h2><div class="grid grid-3"><% r.programs.forEach(function (x) { %><a class="card" href="/pelatihan/program/<%= x.slug %>"><span class="badge"><%= x.category %></span><h3><%= f(x, 'title') %></h3><p class="meta"><%= f(x, 'summary') %></p></a><% }) %></div><% } %>
+    <% if (r.events.length) { %><h2 class="sec-title mt-3 mb-2"><%= t('Kegiatan', 'Activities') %></h2><% r.events.forEach(function (x) { %><div class="event"><div class="date"><b><%= fmtDate(x.start_at, { day: 'numeric', timeZone: 'Asia/Jakarta' }) %></b><span><%= fmtDate(x.start_at, { month: 'short', timeZone: 'Asia/Jakarta' }) %></span></div><div><h3><a href="/jadwal-dan-kegiatan/event/<%= x.slug %>"><%= f(x, 'title') %></a></h3><div class="meta"><span class="badge"><%= x.type %></span></div></div><div></div></div><% }) %><% } %>
+    <% if (r.pages.length || r.faqs.length) { %><h2 class="sec-title mt-3 mb-2"><%= t('Halaman & FAQ', 'Pages & FAQ') %></h2><ul>
+      <% r.pages.forEach(function (x) { %><li><a href="/<%= x.slug %>"><%= f(x, 'title') %></a> <span class="muted small"><%= f(x, 'summary') %></span></li><% }) %>
+      <% r.faqs.forEach(function (x) { %><li><a href="/layanan-dan-bantuan/faq?q=<%= encodeURIComponent(q) %>">FAQ: <%= f(x, 'q') %></a></li><% }) %></ul><% } %>
+  <% } %>
+</div></section>

@@ -1,0 +1,26 @@
+<section class="section"><div class="container">
+  <div class="two" style="grid-template-columns:2fr 1fr">
+    <div class="prose">
+      <p><%= f(test, 'description') %></p>
+      <h2><%= t('Informasi Tes', 'Test Information') %></h2>
+      <ul>
+        <% if (test.format_text) { %><li><strong><%= t('Format', 'Format') %>:</strong> <%= test.format_text %></li><% } %>
+        <% if (test.duration_text) { %><li><strong><%= t('Durasi', 'Duration') %>:</strong> <%= test.duration_text %></li><% } %>
+        <% if (test.fee !== null) { %><li><strong><%= t('Biaya', 'Fee') %>:</strong> <%= rupiah(test.fee) %></li><% } %>
+        <% if (test.validity_months) { %><li><strong><%= t('Masa berlaku sertifikat', 'Certificate validity') %>:</strong> <%= test.validity_months %> <%= t('bulan', 'months') %></li><% } %>
+      </ul>
+      <% if (f(test, 'requirements')) { %><h2><%= t('Persyaratan', 'Requirements') %></h2><p class="pre"><%= f(test, 'requirements') %></p><% } %>
+    </div>
+    <div>
+      <div class="panel">
+        <h2 style="font-size:1.05rem"><%= t('Sesi Ujian Mendatang', 'Upcoming Sessions') %></h2>
+        <% if (!sessions.length) { %><p class="muted small"><%= t('Belum ada sesi dijadwalkan.', 'No sessions scheduled yet.') %></p><% } %>
+        <% sessions.forEach(function (s) { %>
+          <div style="margin-bottom:14px"><strong><%= fmtDate(s.exam_date) %></strong><div class="small muted"><%= s.location || '' %> · <%= s.mode === 'online' ? t('Daring', 'Online') : t('Tatap muka', 'On-site') %></div>
+            <%- include('../partials/quota', { s: s }) %>
+            <% if (s.reg_open && s.registered < s.quota) { %><a class="btn btn-orange btn-sm mt-1" href="/sertifikasi/daftar/<%= s.id %>"><%= t('Daftar', 'Register') %></a><% } %></div>
+        <% }) %>
+      </div>
+    </div>
+  </div>
+</div></section>

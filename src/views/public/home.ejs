@@ -1,0 +1,116 @@
+<section class="hero">
+  <div class="container">
+    <div class="eyebrow"><%= t('Universitas Ibn Khaldun Bogor', 'Ibn Khaldun University Bogor') %></div>
+    <h1><%= setting('hero_title', 'Unit Pelayanan Bahasa UIKA') %></h1>
+    <p class="sub"><%= setting('hero_subtitle') %></p>
+    <div class="actions">
+      <a class="btn btn-orange" href="/sertifikasi/jadwal-dan-kuota-ujian"><%= t('Lihat Jadwal Ujian', 'View Exam Schedule') %></a>
+      <a class="btn btn-outline" href="/pelatihan"><%= t('Daftar Pelatihan', 'Join a Programme') %></a>
+    </div>
+    <div class="hero-dots" aria-hidden="true"><i></i></div>
+  </div>
+</section>
+
+<div class="container stats-wrap">
+  <div class="stats" role="list">
+    <div class="stat" role="listitem"><b><%= stats.tests %></b><span><%= t('Jenis tes tersedia', 'Tests available') %></span></div>
+    <div class="stat" role="listitem"><b><%= stats.sessions %></b><span><%= t('Sesi ujian mendatang', 'Upcoming exam sessions') %></span></div>
+    <div class="stat" role="listitem"><b><%= stats.programs %></b><span><%= t('Program pelatihan', 'Training programmes') %></span></div>
+    <div class="stat" role="listitem"><b><%= stats.participants %></b><span><%= t('Peserta aktif', 'Active participants') %></span></div>
+    <div class="stat" role="listitem"><b><%= stats.certificates %></b><span><%= t('Sertifikat terverifikasi', 'Verified certificates') %></span></div>
+    <div class="stat" role="listitem"><b><%= stats.interns %></b><span><%= t('Magang luar negeri', 'Overseas interns') %></span></div>
+  </div>
+</div>
+
+<section class="section">
+  <div class="container">
+    <div class="cta">
+      <div>
+        <h3><%= t('Butuh sertifikat bahasa untuk kelulusan, beasiswa, atau magang?', 'Need a language certificate for graduation, a scholarship, or an internship?') %></h3>
+        <p><%= t('Pilih tes, cek kuota, dan daftar secara daring. Sertifikat dapat diverifikasi lewat kode atau QR oleh rektorat dan mitra.', 'Pick a test, check the quota and register online. Certificates can be verified by code or QR by the university and partners.') %></p>
+      </div>
+      <div class="actions">
+        <a class="btn btn-green" href="/sertifikasi/katalog-tes"><%= t('Katalog Tes', 'Test Catalogue') %></a>
+        <a class="btn btn-line" href="/sertifikasi/cek-kelulusan-dan-validasi-sertifikat"><%= t('Validasi Sertifikat', 'Validate Certificate') %></a>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="section" style="padding-top:0">
+  <div class="container">
+    <div class="sec-head"><h2 class="sec-title"><%= t('Layanan Unggulan', 'Featured Services') %></h2></div>
+    <div class="grid grid-3">
+      <a class="card" href="/sertifikasi"><span class="num"><%= stats.tests %></span><h3><%= t('Sertifikasi & Placement Test', 'Certification & Placement Test') %></h3><p class="meta"><%= t('TOEFL, IELTS, JLPT, HSK, TOPIK, UKBI, dan lainnya.', 'TOEFL, IELTS, JLPT, HSK, TOPIK, UKBI and more.') %></p><span class="foot"><%= t('Lihat layanan', 'See service') %> →</span></a>
+      <a class="card" href="/pelatihan"><span class="num"><%= stats.open_batches %></span><h3><%= t('Pelatihan Bahasa', 'Language Training') %></h3><p class="meta"><%= t('Batch yang sedang dibuka: reguler, intensif, dan kelas khusus fakultas.', 'Batches open now: regular, intensive and faculty classes.') %></p><span class="foot"><%= t('Lihat program', 'See programmes') %> →</span></a>
+      <a class="card" href="/magang-luar-negeri"><span class="num"><%= stats.interns %></span><h3><%= t('Persiapan Magang Luar Negeri', 'Overseas Internship Prep') %></h3><p class="meta"><%= t('Bootcamp komunikasi kerja, simulasi wawancara, dan dokumen.', 'Workplace communication bootcamp, interview simulation and documents.') %></p><span class="foot"><%= t('Lihat alur', 'See pathway') %> →</span></a>
+    </div>
+  </div>
+</section>
+
+<section class="section soft">
+  <div class="container">
+    <div class="sec-head"><h2 class="sec-title"><%= t('Pencarian Cepat Program', 'Quick Programme Search') %></h2></div>
+    <form class="filters" action="/cari" method="get" role="search" style="align-items:flex-end">
+      <label class="fld" style="flex:2;min-width:240px"><span><%= t('Kata kunci', 'Keyword') %></span>
+        <input type="search" name="q" maxlength="80" required minlength="2" placeholder="<%= t('mis. TOEFL, IELTS, Bahasa Jepang, BIPA', 'e.g. TOEFL, IELTS, Japanese, BIPA') %>"></label>
+      <label class="fld"><span><%= t('Cari di', 'Search in') %></span>
+        <select name="jenis"><option value=""><%= t('Semua', 'All') %></option><option value="tes"><%= t('Tes / sertifikasi', 'Tests') %></option><option value="program"><%= t('Program pelatihan', 'Programmes') %></option><option value="kegiatan"><%= t('Kegiatan', 'Activities') %></option></select></label>
+      <button class="btn btn-green" type="submit"><%= t('Cari', 'Search') %></button>
+    </form>
+    <div class="chips">
+      <% categories.forEach(function (c) { %><a class="chip" href="/sertifikasi/katalog-tes?kategori=<%= encodeURIComponent(c.category) %>"><%= c.category %></a><% }) %>
+    </div>
+  </div>
+</section>
+
+<section class="section">
+  <div class="container">
+    <div class="sec-head"><h2 class="sec-title"><%= t('Jadwal Terdekat', 'Upcoming Schedule') %></h2><a class="sec-link" href="/jadwal-dan-kegiatan/kalender-akademik-upb"><%= t('Kalender lengkap', 'Full calendar') %> →</a></div>
+    <div class="two">
+      <div>
+        <h3><%= t('Ujian Sertifikasi', 'Certification Exams') %></h3>
+        <% if (!sessions.length) { %><p class="muted"><%= t('Belum ada jadwal ujian yang dibuka.', 'No exam sessions open yet.') %></p><% } %>
+        <% sessions.forEach(function (s) { %>
+          <div class="event">
+            <div class="date"><b><%= fmtDate(s.exam_date, { day: 'numeric', timeZone: 'Asia/Jakarta' }) %></b><span><%= fmtDate(s.exam_date, { month: 'short', timeZone: 'Asia/Jakarta' }) %></span></div>
+            <div><h3><%= s.test_name %></h3><div class="meta"><%= s.location || '' %> <%= s.start_time ? '· ' + String(s.start_time).slice(0, 5) : '' %></div><%- include('../partials/quota', { s: s }) %></div>
+            <div class="cta-col"><% if (s.reg_open && s.registered < s.quota) { %><a class="btn btn-orange btn-sm" href="/sertifikasi/daftar/<%= s.id %>"><%= t('Daftar', 'Register') %></a><% } else { %><span class="badge gray"><%= t('Penuh/Tutup', 'Full/Closed') %></span><% } %></div>
+          </div>
+        <% }) %>
+      </div>
+      <div>
+        <h3><%= t('Kegiatan & Workshop', 'Activities & Workshops') %></h3>
+        <% if (!events.length) { %><p class="muted"><%= t('Belum ada kegiatan terjadwal.', 'No scheduled activities yet.') %></p><% } %>
+        <% events.forEach(function (e) { %>
+          <div class="event">
+            <div class="date"><b><%= fmtDate(e.start_at, { day: 'numeric', timeZone: 'Asia/Jakarta' }) %></b><span><%= fmtDate(e.start_at, { month: 'short', timeZone: 'Asia/Jakarta' }) %></span></div>
+            <div><h3><a href="/jadwal-dan-kegiatan/event/<%= e.slug %>"><%= f(e, 'title') %></a></h3><div class="meta"><span class="badge"><%= e.type %></span> <%= e.location || '' %></div></div>
+            <div class="cta-col"></div>
+          </div>
+        <% }) %>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="section soft">
+  <div class="container">
+    <div class="sec-head"><h2 class="sec-title"><%= t('Program Pelatihan', 'Training Programmes') %></h2><a class="sec-link" href="/pelatihan"><%= t('Semua program', 'All programmes') %> →</a></div>
+    <div class="grid grid-3">
+      <% programs.forEach(function (p) { %>
+        <a class="card" href="/pelatihan/program/<%= p.slug %>">
+          <span class="badge"><%= p.category %></span>
+          <h3><%= f(p, 'title') %></h3>
+          <p class="meta"><%= f(p, 'summary') %></p>
+          <span class="foot meta"><%= p.next_start ? t('Mulai ', 'Starts ') + fmtDate(p.next_start) : t('Jadwal segera hadir', 'Schedule coming soon') %></span>
+        </a>
+      <% }) %>
+    </div>
+    <div class="cta mt-3">
+      <div><h3><%= t('Magang di luar negeri? Siapkan bahasa Anda sejak dini.', 'Interning abroad? Prepare your language early.') %></h3>
+        <p><%= t('Alur persiapan terintegrasi dengan unit kerja sama kampus: bootcamp, simulasi wawancara, dan dokumen berbahasa asing.', 'Preparation is integrated with the campus international office: bootcamp, interview simulation and foreign-language documents.') %></p></div>
+      <div class="actions"><a class="btn btn-green" href="/magang-luar-negeri/alur-persiapan-bahasa"><%= t('Lihat Alur Persiapan', 'See Preparation Pathway') %></a><a class="btn btn-line" href="/sertifikasi/simulasi-dan-placement-test"><%= t('Coba Placement Test', 'Try Placement Test') %></a></div>
+    </div>
+  </div>
+</section>

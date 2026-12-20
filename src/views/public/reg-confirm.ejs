@@ -1,0 +1,18 @@
+<section class="section"><div class="container" style="max-width:760px">
+  <div class="alert success"><%= t('Pendaftaran Anda tercatat. Simpan kode berikut untuk konfirmasi dan verifikasi di lokasi ujian.', 'Your registration is recorded. Keep this code for confirmation and check-in at the venue.') %></div>
+  <div class="panel center">
+    <p class="muted mb-0"><%= t('Kode pendaftaran', 'Registration code') %></p>
+    <p style="font-size:2.2rem;font-weight:600;color:var(--green-800);letter-spacing:2px;margin:4px 0"><%= r.reg_code %></p>
+    <p><span class="badge <%= r.status === 'confirmed' ? '' : 'orange' %>"><%= ({pending: t('Menunggu konfirmasi', 'Awaiting confirmation'), confirmed: t('Terkonfirmasi', 'Confirmed'), attended: t('Hadir', 'Attended'), cancelled: t('Dibatalkan', 'Cancelled')})[r.status] %></span></p>
+  </div>
+  <div class="panel">
+    <dl class="readonly-info" style="margin:0">
+      <dt><%= t('Nama', 'Name') %></dt><dd><%= r.name %></dd>
+      <dt>Email</dt><dd><%= r.email %></dd>
+      <dt><%= t('Tes', 'Test') %></dt><dd><%= r.test_name %></dd>
+      <dt><%= t('Tanggal', 'Date') %></dt><dd><%= fmtDate(r.exam_date) %> <%= r.start_time ? '· ' + String(r.start_time).slice(0, 5) + ' WIB' : '' %></dd>
+      <dt><%= t('Lokasi', 'Venue') %></dt><dd><%= r.location || '—' %></dd>
+    </dl>
+  </div>
+  <p class="actions-row"><a class="btn btn-green" href="/sertifikasi/jadwal-dan-kuota-ujian"><%= t('Lihat Jadwal Lain', 'See Other Sessions') %></a> <a class="btn btn-line" href="/"><%= t('Beranda', 'Home') %></a></p>
+</div></section>

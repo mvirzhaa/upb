@@ -1,0 +1,13 @@
+<section class="section"><div class="container" style="max-width:900px">
+  <% programs.forEach(function (p) { var mods = byProg[p.id] || []; %>
+    <details class="acc">
+      <summary><span><%= f(p, 'title') %> <span class="badge"><%= p.category %></span> <span class="badge gray"><%= p.language || '' %></span></span></summary>
+      <div class="acc-body">
+        <% if (f(p, 'syllabus')) { %><p class="pre small"><%= f(p, 'syllabus') %></p><% } %>
+        <% if (mods.length) { %><ol><% mods.forEach(function (m) { %><li><%= f(m, 'title') %></li><% }) %></ol><% } else if (!f(p, 'syllabus')) { %><p class="muted"><%= t('Rincian modul belum tersedia.', 'Module details not available yet.') %></p><% } %>
+        <a class="btn btn-line btn-sm" href="/pelatihan/program/<%= p.slug %>"><%= t('Lihat program', 'View programme') %></a>
+      </div>
+    </details>
+  <% }) %>
+  <% if (!programs.length) { %><div class="alert info"><%= t('Belum ada program.', 'No programmes yet.') %></div><% } %>
+</div></section>

@@ -1,0 +1,14 @@
+<h1>Validasi Sertifikat</h1><p class="sub">Terbitkan, cabut, atau pulihkan sertifikat. Pemeriksaan publik memakai kode atau QR.</p>
+<p><a class="btn btn-orange" href="<%= adminBase %>/sertifikat/terbitkan">+ Terbitkan Sertifikat</a></p>
+<% if (pending.length) { %><div class="panel"><h2>Peserta ujian belum disertifikasi</h2>
+  <% pending.forEach(function (r) { %><div class="actions-row small" style="margin-bottom:6px"><span><strong><%= r.name %></strong> — <%= r.test_name %> (<%= fmtDate(r.exam_date) %>) <code class="k"><%= r.reg_code %></code></span><a class="btn btn-green btn-xs" href="<%= adminBase %>/sertifikat/terbitkan?reg=<%= r.id %>">Terbitkan</a></div><% }) %></div><% } %>
+<form class="filters" method="get"><label class="fld" style="flex:1"><span>Cari kode / nama / NIM / tes</span><input type="search" name="q" value="<%= q %>"></label>
+  <label class="fld"><span>Status</span><select name="status" data-autosubmit><option value="">Semua</option><option value="valid" <%= status === 'valid' ? 'selected' : '' %>>valid</option><option value="revoked" <%= status === 'revoked' ? 'selected' : '' %>>dicabut</option></select></label><button class="btn btn-line" type="submit">Cari</button></form>
+<div class="panel">
+  <% if (!rows.length) { %><p class="muted">Tidak ada sertifikat.</p><% } else { %>
+  <div class="table-wrap"><table class="tbl"><thead><tr><th>Kode</th><th>Pemegang</th><th>Tes</th><th>Skor</th><th>Terbit</th><th>Berlaku s.d.</th><th>Status</th><th></th></tr></thead><tbody>
+    <% rows.forEach(function (c) { %><tr><td><a href="/verifikasi/<%= c.code %>" target="_blank" rel="noopener"><code class="k"><%= c.code %></code></a></td><td><%= c.holder_name %><div class="small muted"><%= c.nim || '' %></div></td><td><%= c.test_name %></td><td><%= c.score %> <%= c.level_label ? '(' + c.level_label + ')' : '' %></td><td class="nowrap"><%= fmtDate(c.issued_date) %></td><td class="nowrap"><%= c.valid_until ? fmtDate(c.valid_until) : '—' %></td><td><span class="badge <%= c.status === 'valid' ? '' : 'red' %>"><%= c.status === 'valid' ? 'valid' : 'dicabut' %></span></td>
+      <td class="actions"><form method="post" action="<%= adminBase %>/sertifikat/<%= c.id %>/status" data-confirm="<%= c.status === 'valid' ? 'Cabut sertifikat ini? Verifikasi publik akan menampilkan status DICABUT.' : 'Pulihkan sertifikat ini?' %>"><%- include('../partials/csrf') %><% if (c.status === 'valid') { %><input type="text" name="alasan" placeholder="alasan" maxlength="200" style="width:110px" aria-label="Alasan"><% } %><button class="btn <%= c.status === 'valid' ? 'btn-danger' : 'btn-line' %> btn-xs" type="submit"><%= c.status === 'valid' ? 'Cabut' : 'Pulihkan' %></button></form></td></tr><% }) %>
+  </tbody></table></div>
+  <% } %>
+</div>

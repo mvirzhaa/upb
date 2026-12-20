@@ -1,0 +1,17 @@
+<section class="section"><div class="container">
+  <form class="filters" method="get">
+    <label class="fld"><span><%= t('Bahasa', 'Language') %></span><select name="bahasa" data-autosubmit><option value=""><%= t('Semua', 'All') %></option><% langs.forEach(function (l) { %><option <%= bahasa === l.language ? 'selected' : '' %>><%= l.language %></option><% }) %></select></label>
+    <% if (kinds.length > 1) { %><label class="fld"><span><%= t('Jenis', 'Kind') %></span><select name="jenis" data-autosubmit><option value=""><%= t('Semua', 'All') %></option><% kinds.forEach(function (k) { %><option value="<%= k %>" <%= jenis === k ? 'selected' : '' %>><%= k === 'rekaman' ? t('Rekaman kelas', 'Class recordings') : t('Modul PDF', 'PDF modules') %></option><% }) %></select></label><% } %>
+    <noscript><button class="btn btn-green" type="submit">OK</button></noscript>
+  </form>
+  <% if (!rows.length) { %><div class="alert info"><%= t('Belum ada sumber belajar.', 'No resources yet.') %></div><% } %>
+  <div class="grid grid-3">
+    <% rows.forEach(function (r) { var href = r.url || r.file_path; %>
+      <div class="card">
+        <div class="actions-row"><span class="badge <%= r.kind === 'alat' ? 'orange' : '' %>"><%= r.kind === 'rekaman' ? t('Rekaman', 'Recording') : (r.kind === 'modul' ? 'PDF' : t('Alat', 'Tool')) %></span><% if (r.language) { %><span class="badge gray"><%= r.language %></span><% } %></div>
+        <h3><%= f(r, 'title') %></h3><p class="meta"><%= f(r, 'description') %></p>
+        <% if (href) { %><div class="foot"><a class="btn btn-line btn-sm" href="<%= href %>" target="_blank" rel="noopener noreferrer"><%= r.kind === 'alat' ? t('Buka situs', 'Visit site') : (r.kind === 'rekaman' ? t('Tonton', 'Watch') : t('Unduh', 'Download')) %> ↗</a></div><% } %>
+      </div>
+    <% }) %>
+  </div>
+</div></section>

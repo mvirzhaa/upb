@@ -1,0 +1,52 @@
+<p class="small"><a href="/dashboard-instruktur">← Kelas Saya</a></p>
+<h1><%= batch.name %></h1><p class="sub"><%= batch.program_title %> · <%= batch.schedule_text || '' %> · <%= roster.length %> peserta</p>
+
+<div class="panel"><h2>Absensi</h2>
+  <form method="get" class="filters" style="margin-bottom:10px"><label class="fld"><span>Tanggal pertemuan</span><input type="date" name="tanggal" value="<%= tanggal %>" data-autosubmit></label>
+    <noscript><button class="btn btn-line" type="submit">Muat</button></noscript>
+    <% if (dates.length) { %><div class="small muted">Pertemuan tercatat: <% dates.forEach(function (d) { %><a href="?tanggal=<%= d.session_date %>"><%= d.session_date %></a> <% }) %></div><% } %></form>
+  <% if (!roster.length) { %><p class="muted">Belum ada peserta di batch ini.</p><% } else { %>
+  <form method="post" action="/dashboard-instruktur/batch/<%= batch.id %>/absensi">
+    <%- include('../partials/csrf') %><input type="hidden" name="tanggal" value="<%= tanggal %>">
+    <div class="table-wrap"><table class="tbl"><thead><tr><th>Peserta</th><th>NIM</th><th>Kehadiran</th><th>Modul</th><th>Skor terakhir</th><th>Status <%= tanggal %></th></tr></thead><tbody>
+      <% roster.forEach(function (r) { var pct = r.sessions ? Math.round(r.present / r.sessions * 100) : null; var cur = att[r.id] || ''; %>
+        <tr><td><strong><%= r.name %></strong><div class="small muted"><%= r.email %></div></td><td><%= r.nim || '—' %></td><td><%= pct === null ? '—' : pct + '%' %> <span class="small muted">(<%= r.present %>/<%= r.sessions %>)</span></td><td><%= r.done_modules %>/<%= modules.length %></td><td><%= r.last_pct !== null ? r.last_pct + '%' : '—' %></td>
+          <td><select name="status_<%= r.id %>" aria-label="Status <%= r.name %>"><option value="">—</option><% ['hadir','izin','sakit','alpa'].forEach(function (s) { %><option value="<%= s %>" <%= cur === s ? 'selected' : '' %>><%= s %></option><% }) %></select></td></tr>
+      <% }) %>
+    </tbody></table></div>
+    <div class="actions-row mt-1"><button class="btn btn-green" type="submit">Simpan Absensi</button><button class="btn btn-line btn-sm" type="button" data-allhadir>Tandai semua hadir</button></div>
+  </form>
+  <% } %>
+</div>
+
+<div class="two">
+  <div class="panel"><h2>Catat Skor</h2>
+    <form class="form" method="post" action="/dashboard-instruktur/batch/<%= batch.id %>/skor">
+      <%- include('../partials/csrf') %>
+      <label class="fld"><span class="req">Peserta</span><select name="enrollment_id" required><option value="">— pilih —</option><% roster.forEach(function (r) { %><option value="<%= r.id %>"><%= r.name %></option><% }) %></select></label>
+      <div class="row"><label class="fld"><span class="req">Jenis</span><select name="kind"><option value="kelas">kelas</option><option value="try-out">try-out</option><option value="resmi">resmi</option><option value="placement">placement</option></select></label>
+        <label class="fld"><span>Tanggal</span><input type="date" name="taken_at" value="<%= tanggal %>"></label></div>
+      <label class="fld"><span class="req">Keterangan</span><input type="text" name="label" required maxlength="120" placeholder="mis. Try-out TOEFL ITP 1"></label>
+      <div class="row"><label class="fld"><span class="req">Skor</span><input type="text" name="score" required inputmode="decimal"></label><label class="fld"><span>Skor maksimum</span><input type="text" name="max_score" value="100" inputmode="decimal"></label></div>
+      <div><button class="btn btn-green" type="submit">Simpan Skor</button></div>
+    </form>
+    <% if (scores.length) { %><h3 class="mt-2" style="font-size:.95rem">Skor terbaru</h3><% scores.forEach(function (s) { %><div class="small"><%= s.user_name %> — <%= s.label %>: <strong><%= s.score %>/<%= s.max_score %></strong> <span class="muted">(<%= fmtDate(s.taken_at) %>)</span></div><% }) %><% } %>
+  </div>
+  <div class="panel"><h2>Penilaian Rubrik <a class="btn btn-line btn-xs" href="/dashboard-instruktur/rubrik">Kelola rubrik</a></h2>
+    <% if (!rubrics.length) { %><p class="muted">Belum ada rubrik. <a href="/dashboard-instruktur/rubrik/baru">Buat rubrik</a>.</p><% } else { %>
+    <form class="form" method="post" action="/dashboard-instruktur/batch/<%= batch.id %>/penilaian" id="assess-form">
+      <%- include('../partials/csrf') %>
+      <label class="fld"><span class="req">Peserta</span><select name="enrollment_id" required><option value="">— pilih —</option><% roster.forEach(function (r) { %><option value="<%= r.id %>"><%= r.name %></option><% }) %></select></label>
+      <label class="fld"><span class="req">Rubrik</span><select name="rubric_id" required data-rubric><% rubrics.forEach(function (r) { %><option value="<%= r.id %>"><%= r.name %><%= r.skill ? ' (' + r.skill + ')' : '' %></option><% }) %></select></label>
+      <% rubrics.forEach(function (r, ri) { %>
+        <div class="rubric-fields" data-rubric-id="<%= r.id %>" <%= ri ? 'hidden' : '' %>>
+          <% (r.criteria || []).forEach(function (c, i) { %><label class="fld"><span><%= c.name %> <span class="muted">(0–<%= c.max %>)</span></span><input type="number" step="0.5" min="0" max="<%= c.max %>" name="mark_<%= i %>" <%= ri ? 'disabled' : '' %> value="0"></label><% }) %>
+        </div>
+      <% }) %>
+      <label class="fld"><span>Catatan</span><textarea name="notes" rows="2" maxlength="1000"></textarea></label>
+      <div><button class="btn btn-green" type="submit">Simpan Penilaian</button></div>
+    </form>
+    <% } %>
+    <% if (assessments.length) { %><h3 class="mt-2" style="font-size:.95rem">Penilaian terbaru</h3><% assessments.forEach(function (a) { %><div class="small"><%= a.user_name %> — <%= a.rubric_name || 'Rubrik' %>: <strong><%= a.total %>/<%= a.max_total %></strong> <span class="muted">(<%= fmtDate(a.created_at) %>)</span></div><% }) %><% } %>
+  </div>
+</div>

@@ -1,0 +1,48 @@
+<section class="section"><div class="container">
+  <div class="two" style="grid-template-columns:1.7fr 1fr">
+    <div>
+      <div class="prose">
+        <p><%= f(p, 'summary') %></p>
+        <% if (f(p, 'description')) { %><%- f(p, 'description') %><% } %>
+        <% if (f(p, 'target')) { %><h2><%= t('Sasaran Peserta', 'Target Participants') %></h2><p><%= f(p, 'target') %></p><% } %>
+        <% if (f(p, 'scholarship')) { %><h2><%= t('Beasiswa / Subsidi', 'Scholarship / Subsidy') %></h2><p><%= f(p, 'scholarship') %></p><% } %>
+      </div>
+      <h2 class="sec-title mt-3 mb-2"><%= t('Silabus / Modul', 'Syllabus / Modules') %></h2>
+      <% if (f(p, 'syllabus')) { %><p class="pre"><%= f(p, 'syllabus') %></p><% } %>
+      <% if (!modules.length && !f(p, 'syllabus')) { %><p class="muted"><%= t('Rincian modul belum tersedia.', 'Module details not available yet.') %></p><% } %>
+      <% if (modules.length) { %><ol class="prose" style="padding-left:1.4em"><% modules.forEach(function (m) { %><li><strong><%= f(m, 'title') %></strong><% if (m.description_id) { %><br><span class="muted small"><%= m.description_id %></span><% } %></li><% }) %></ol><% } %>
+    </div>
+    <aside>
+      <div class="panel">
+        <h2 style="font-size:1.05rem"><%= t('Informasi Program', 'Programme Info') %></h2>
+        <ul style="list-style:none;padding:0;margin:0" class="small">
+          <% if (p.language) { %><li><strong><%= t('Bahasa', 'Language') %>:</strong> <%= p.language %></li><% } %>
+          <% if (p.level) { %><li><strong>Level:</strong> <%= p.level %></li><% } %>
+          <% if (p.duration_text) { %><li><strong><%= t('Durasi', 'Duration') %>:</strong> <%= p.duration_text %></li><% } %>
+          <% if (p.hours) { %><li><strong><%= t('Total jam', 'Total hours') %>:</strong> <%= p.hours %></li><% } %>
+          <% if (p.fee !== null) { %><li><strong><%= t('Biaya', 'Fee') %>:</strong> <%= rupiah(p.fee) %></li><% } %>
+        </ul>
+      </div>
+      <div class="panel">
+        <h2 style="font-size:1.05rem"><%= t('Batch Tersedia', 'Available Batches') %></h2>
+        <% if (!batches.length) { %><p class="muted small"><%= t('Belum ada batch dibuka. Pantau halaman ini atau hubungi kami.', 'No open batches yet. Check back or contact us.') %></p><% } %>
+        <% batches.forEach(function (b) { var full = b.enrolled >= b.quota; var mine = enrolledIds.indexOf(b.id) > -1; %>
+          <div style="margin-bottom:16px;padding-bottom:12px;border-bottom:1px solid var(--line)">
+            <strong><%= b.name %></strong> <span class="badge <%= b.status === 'open' ? '' : 'blue' %>"><%= b.status === 'open' ? t('Dibuka', 'Open') : t('Berjalan', 'Running') %></span>
+            <div class="small muted"><%= b.start_date ? fmtDate(b.start_date) : '' %><%= b.end_date ? ' – ' + fmtDate(b.end_date) : '' %></div>
+            <div class="small"><%= b.schedule_text || '' %></div>
+            <div class="small muted"><%= b.instructor_name ? t('Instruktur: ', 'Instructor: ') + b.instructor_name : '' %><%= b.faculty_name ? ' · ' + b.faculty_name : '' %></div>
+            <%- include('../partials/quota', { s: { quota: b.quota, registered: b.enrolled } }) %>
+            <% if (mine) { %><span class="badge mt-1"><%= t('Anda sudah terdaftar', 'You are enrolled') %></span>
+            <% } else if (b.status === 'open' && !full) { %>
+              <% if (user && user.role === 'peserta') { %>
+                <form method="post" action="/pelatihan/daftar/<%= b.id %>" class="mt-1" data-once><%- include('../partials/csrf') %><button class="btn btn-orange btn-sm" type="submit"><%= t('Daftar Batch Ini', 'Enrol in this batch') %></button></form>
+              <% } else if (!user) { %><a class="btn btn-orange btn-sm mt-1" href="/masuk?next=<%= encodeURIComponent(currentUrl) %>"><%= t('Masuk untuk Mendaftar', 'Sign in to Enrol') %></a>
+              <% } %>
+            <% } else if (full) { %><span class="badge gray mt-1"><%= t('Penuh', 'Full') %></span><% } %>
+          </div>
+        <% }) %>
+      </div>
+    </aside>
+  </div>
+</div></section>

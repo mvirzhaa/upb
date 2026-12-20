@@ -1,0 +1,17 @@
+<section class="section"><div class="container">
+  <% if (countries.length) { %>
+    <div class="chips"><a class="chip <%= !negara ? 'on' : '' %>" href="?"><%= t('Semua negara', 'All countries') %></a>
+      <% countries.forEach(function (c) { %><a class="chip <%= negara === c.country ? 'on' : '' %>" href="?negara=<%= encodeURIComponent(c.country) %>"><%= c.country %> (<%= c.n %>)</a><% }) %></div>
+  <% } %>
+  <% if (!rows.length && !stories.length) { %><div class="alert info"><%= t('Belum ada jejak alumni yang dipublikasikan. Data hanya tampil dengan izin peserta.', 'No alumni trail published yet. Data appears only with participant consent.') %></div><% } %>
+  <% if (rows.length) { %>
+  <div class="table-wrap"><table class="tbl"><thead><tr><th><%= t('Nama', 'Name') %></th><th><%= t('Fakultas', 'Faculty') %></th><th><%= t('Negara', 'Country') %></th><th><%= t('Instansi', 'Host') %></th><th><%= t('Bidang', 'Field') %></th><th>Status</th></tr></thead><tbody>
+    <% rows.forEach(function (r) { %><tr><td><%= r.anonymize ? anonymize(r.name) : r.name %></td><td><%= (lang === 'en' && r.faculty_name_en) || r.faculty_name || '—' %></td><td><%= r.destination_country || '—' %></td><td><%= r.host_org || '—' %></td><td><%= r.field || '—' %></td>
+      <td><span class="badge <%= r.status === 'selesai' ? '' : 'blue' %>"><%= r.status === 'selesai' ? t('Selesai', 'Completed') : t('Berjalan', 'Ongoing') %></span></td></tr><% }) %>
+  </tbody></table></div>
+  <% } %>
+  <% if (stories.length) { %>
+    <h2 class="sec-title mt-3 mb-2"><%= t('Cerita Alumni', 'Alumni Stories') %></h2>
+    <div class="grid grid-3"><% stories.forEach(function (s) { %><div class="card"><span class="badge"><%= s.destination_country %></span><p class="quote">“<%= f(s, 'quote') %>”</p><strong><%= s.person_name %></strong><span class="meta"><%= s.role_label || '' %></span></div><% }) %></div>
+  <% } %>
+</div></section>

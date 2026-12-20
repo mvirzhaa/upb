@@ -1,0 +1,13 @@
+<section class="section"><div class="container" style="max-width:460px">
+  <div class="panel">
+    <% if (typeof error !== 'undefined' && error) { %><div class="alert error" role="alert"><%= error %></div><% } %>
+    <form class="form" method="post" action="/masuk" data-once>
+      <%- include('../partials/csrf') %>
+      <input type="hidden" name="next" value="<%= next %>">
+      <label class="fld"><span class="req">Email</span><input type="email" name="email" required autofocus autocomplete="username" value="<%= email %>"></label>
+      <label class="fld"><span class="req"><%= t('Kata sandi', 'Password') %></span><input type="password" name="password" required autocomplete="current-password"></label>
+      <button class="btn btn-orange" type="submit"><%= t('Masuk', 'Sign in') %></button>
+    </form>
+    <p class="small muted mt-2"><%= t('Belum punya akun peserta?', 'No participant account yet?') %> <a href="/daftar"><%= t('Daftar', 'Register') %></a></p>
+  </div>
+</div></section>

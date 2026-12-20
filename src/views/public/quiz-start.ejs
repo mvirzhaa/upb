@@ -1,0 +1,12 @@
+<section class="section"><div class="container">
+  <% if (mode === 'placement') { %>
+    <div class="prose"><p><%= t('Placement test singkat (±20 soal pilihan ganda) untuk mengetahui level awal Anda. Hasil bersifat indikatif dan bukan pengganti sertifikat resmi. Jika Anda masuk akun peserta, skor tersimpan di riwayat Anda.', 'A short placement test (~20 multiple-choice questions) to estimate your starting level. Results are indicative and do not replace an official certificate. If you are signed in, the score is saved to your history.') %></p></div>
+  <% } else { %>
+    <div class="prose"><p><%= t('Latihan mandiri 10 soal acak dengan pembahasan lengkap setelah Anda mengirim jawaban.', 'Self-practice with 10 random questions and full explanations after you submit.') %></p></div>
+  <% } %>
+  <h2 class="sec-title mt-3 mb-2"><%= t('Pilih bahasa', 'Choose a language') %></h2>
+  <% if (!languages.length) { %><div class="alert info"><%= t('Belum ada soal tersedia.', 'No questions available yet.') %></div><% } %>
+  <div class="grid grid-4">
+    <% languages.forEach(function (l) { %><a class="card" href="<%= action %>?bahasa=<%= encodeURIComponent(l.language) %>"><h3><%= l.language %></h3><p class="meta"><%= l.n %> <%= t('soal', 'questions') %></p><span class="foot"><%= t('Mulai', 'Start') %> →</span></a><% }) %>
+  </div>
+</div></section>

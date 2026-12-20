@@ -1,0 +1,28 @@
+<section class="section"><div class="container" style="max-width:600px">
+  <div class="panel">
+    <%- include('../partials/errors') %>
+    <form class="form" method="post" action="/daftar" data-once>
+      <%- include('../partials/csrf') %>
+      <input type="hidden" name="next" value="<%= next %>">
+      <div class="hp" aria-hidden="true"><label>Website <input type="text" name="website" tabindex="-1" autocomplete="off"></label></div>
+      <label class="fld"><span class="req"><%= t('Nama lengkap', 'Full name') %></span><input type="text" name="name" required maxlength="120" value="<%= form.name || '' %>"></label>
+      <div class="row">
+        <label class="fld"><span class="req">Email</span><input type="email" name="email" required autocomplete="username" value="<%= form.email || '' %>"></label>
+        <label class="fld"><span>NIM</span><input type="text" name="nim" maxlength="30" value="<%= form.nim || '' %>"></label>
+      </div>
+      <div class="row">
+        <label class="fld"><span><%= t('WhatsApp / HP', 'Phone') %></span><input type="tel" name="phone" maxlength="30" value="<%= form.phone || '' %>"></label>
+        <label class="fld"><span><%= t('Fakultas', 'Faculty') %></span><select name="faculty_id"><option value=""><%= t('— pilih —', '— choose —') %></option><% faculties.forEach(function (fc) { %><option value="<%= fc.id %>" <%= String(form.faculty_id || '') === String(fc.id) ? 'selected' : '' %>><%= f(fc, 'name') %></option><% }) %></select></label>
+      </div>
+      <div class="row">
+        <label class="fld"><span><%= t('Angkatan', 'Cohort') %></span><select name="cohort_id"><option value=""><%= t('— pilih —', '— choose —') %></option><% cohorts.forEach(function (c) { %><option value="<%= c.id %>" <%= String(form.cohort_id || '') === String(c.id) ? 'selected' : '' %>><%= c.name %></option><% }) %></select></label>
+      </div>
+      <div class="row">
+        <label class="fld"><span class="req"><%= t('Kata sandi (min. 8 karakter)', 'Password (min. 8 chars)') %></span><input type="password" name="password" required minlength="8" autocomplete="new-password"></label>
+        <label class="fld"><span class="req"><%= t('Ulangi kata sandi', 'Repeat password') %></span><input type="password" name="password2" required minlength="8" autocomplete="new-password"></label>
+      </div>
+      <label class="check"><input type="checkbox" name="agree" value="1" required><span><%= t('Saya menyetujui', 'I agree to the') %> <a href="/profil/kebijakan-privasi-dan-integritas-akademik" target="_blank" rel="noopener"><%= t('kebijakan privasi & integritas akademik', 'privacy & academic integrity policy') %></a>.</span></label>
+      <button class="btn btn-orange" type="submit"><%= t('Buat Akun', 'Create Account') %></button>
+    </form>
+  </div>
+</div></section>

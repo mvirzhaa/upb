@@ -1,0 +1,24 @@
+<section class="section"><div class="container">
+  <% if (kind === 'cerita') { %>
+  <form class="filters" method="get">
+    <label class="fld"><span>Program</span><select name="program" data-autosubmit><option value=""><%= t('Semua', 'All') %></option><% programs.forEach(function (p) { %><option value="<%= p.id %>" <%= program === p.id ? 'selected' : '' %>><%= f(p, 'title') %></option><% }) %></select></label>
+    <label class="fld"><span><%= t('Negara', 'Country') %></span><select name="negara" data-autosubmit><option value=""><%= t('Semua', 'All') %></option><% countries.forEach(function (c) { %><option <%= negara === c.c ? 'selected' : '' %>><%= c.c %></option><% }) %></select></label>
+    <label class="fld"><span><%= t('Fakultas', 'Faculty') %></span><select name="fakultas" data-autosubmit><option value=""><%= t('Semua', 'All') %></option><% faculties.forEach(function (fc) { %><option value="<%= fc.id %>" <%= fakultas === fc.id ? 'selected' : '' %>><%= f(fc, 'name') %></option><% }) %></select></label>
+    <noscript><button class="btn btn-green" type="submit">OK</button></noscript>
+  </form>
+  <% } %>
+  <% if (!stories.length) { %><div class="alert info"><%= t('Belum ada cerita yang dipublikasikan.', 'No stories published yet.') %></div><% } %>
+  <div class="grid grid-2">
+    <% stories.forEach(function (s) { %>
+      <article class="card">
+        <% if (s.photo) { %><img class="thumb" src="<%= s.photo %>" alt="" loading="lazy" style="max-height:180px;object-fit:cover"><% } %>
+        <p class="quote">“<%= f(s, 'quote') %>”</p>
+        <% if (f(s, 'body')) { %><p class="small"><%= f(s, 'body') %></p><% } %>
+        <div class="foot"><strong><%= s.person_name %></strong>
+          <div class="meta"><%= s.role_label || '' %><%= s.destination_country ? ' · ' + s.destination_country : '' %></div>
+          <% if (s.program_title) { %><span class="badge"><%= (lang === 'en' && s.program_title_en) || s.program_title %></span><% } %>
+          <% if (s.faculty_name) { %><span class="badge gray"><%= (lang === 'en' && s.faculty_name_en) || s.faculty_name %></span><% } %></div>
+      </article>
+    <% }) %>
+  </div>
+</div></section>

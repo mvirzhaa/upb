@@ -1,0 +1,81 @@
+<section class="section"><div class="container">
+  <% var hasExtra = extras && Object.keys(extras).length; %>
+  <% if (page && (f(page, 'body'))) { %>
+    <div class="prose"><%- f(page, 'body') %></div>
+  <% } else if (!page) { %>
+    <div class="alert info"><%= t('Konten halaman ini akan segera tersedia.', 'Content for this page is coming soon.') %></div>
+  <% } %>
+
+  <% if (extras.staff) { var groups = { pimpinan: t('Pimpinan', 'Leadership'), staf: t('Staf', 'Staff'), pengajar: t('Tim Pengajar', 'Teaching Team') }; %>
+    <% Object.keys(groups).forEach(function (k) { var list = extras.staff.filter(function (s) { return s.kind === k; }); if (!list.length) return; %>
+      <h2 class="sec-title mt-3 mb-2"><%= groups[k] %></h2>
+      <div class="grid grid-4">
+        <% list.forEach(function (s) { %>
+          <div class="card person plain">
+            <% if (s.photo) { %><img class="avatar" src="<%= s.photo %>" alt="<%= s.name %>"><% } else { %><div class="avatar" aria-hidden="true"><%= s.name.replace(/^(Dr\.|Prof\.|Drs\.|Ir\.)\s*/i, '').charAt(0) %></div><% } %>
+            <h3><%= s.name %></h3><span class="meta"><%= f(s, 'position') %></span>
+            <% if (s.languages) { %><span class="badge"><%= s.languages %></span><% } %>
+            <% if (f(s, 'bio')) { %><p class="small muted"><%= f(s, 'bio') %></p><% } %>
+          </div>
+        <% }) %>
+      </div>
+    <% }) %>
+  <% } %>
+
+  <% if (extras.facilities) { %>
+    <div class="grid grid-3 mt-2">
+      <% extras.facilities.forEach(function (x) { %>
+        <div class="card">
+          <% if (x.photo) { %><img class="thumb" src="<%= x.photo %>" alt="<%= f(x, 'name') %>"><% } %>
+          <h3><%= f(x, 'name') %></h3><p class="meta"><%= f(x, 'description') %></p>
+          <% if (x.capacity) { %><span class="badge"><%= t('Kapasitas', 'Capacity') %> <%= x.capacity %></span><% } %>
+        </div>
+      <% }) %>
+    </div>
+    <% if (!extras.facilities.length) { %><p class="muted"><%= t('Data fasilitas belum diisi.', 'No facilities listed yet.') %></p><% } %>
+  <% } %>
+
+  <% if (extras.tests) { %>
+    <h2 class="sec-title mt-3 mb-2"><%= t('Persyaratan per Tes', 'Requirements per Test') %></h2>
+    <div class="table-wrap"><table class="tbl"><thead><tr><th><%= t('Tes', 'Test') %></th><th><%= t('Persyaratan', 'Requirements') %></th><th><%= t('Biaya', 'Fee') %></th><th><%= t('Masa berlaku', 'Validity') %></th></tr></thead><tbody>
+      <% extras.tests.forEach(function (x) { %><tr><td><a href="/sertifikasi/katalog-tes/<%= x.slug %>"><%= x.name %></a></td><td class="pre"><%= f(x, 'requirements') || '—' %></td><td class="nowrap"><%= rupiah(x.fee) || '—' %></td><td><%= x.validity_months ? x.validity_months + t(' bulan', ' months') : '—' %></td></tr><% }) %>
+    </tbody></table></div>
+    <p class="mt-2"><a class="btn btn-orange" href="/sertifikasi/jadwal-dan-kuota-ujian"><%= t('Lihat Jadwal & Daftar', 'See Schedule & Register') %></a></p>
+  <% } %>
+
+  <% if (extras.programs && slug.indexOf('biaya') > -1) { %>
+    <h2 class="sec-title mt-3 mb-2"><%= t('Biaya Program Pelatihan', 'Programme Fees') %></h2>
+    <div class="table-wrap"><table class="tbl"><thead><tr><th><%= t('Program', 'Programme') %></th><th><%= t('Jam', 'Hours') %></th><th><%= t('Biaya', 'Fee') %></th><th><%= t('Beasiswa / subsidi', 'Scholarship / subsidy') %></th></tr></thead><tbody>
+      <% extras.programs.forEach(function (x) { %><tr><td><a href="/pelatihan/program/<%= x.slug %>"><%= f(x, 'title') %></a></td><td><%= x.hours || '—' %></td><td class="nowrap"><%= rupiah(x.fee) || '—' %></td><td><%= f(x, 'scholarship') || '—' %></td></tr><% }) %>
+    </tbody></table></div>
+    <h2 class="sec-title mt-3 mb-2"><%= t('Biaya Ujian Sertifikasi', 'Exam Fees') %></h2>
+    <div class="table-wrap"><table class="tbl"><thead><tr><th><%= t('Tes', 'Test') %></th><th><%= t('Biaya', 'Fee') %></th></tr></thead><tbody>
+      <% extras.tests.forEach(function (x) { %><tr><td><a href="/sertifikasi/katalog-tes/<%= x.slug %>"><%= x.name %></a></td><td class="nowrap"><%= rupiah(x.fee) || '—' %></td></tr><% }) %>
+    </tbody></table></div>
+  <% } %>
+
+  <% if (extras.programs && slug.indexOf('magang-luar-negeri') === 0) { %>
+    <h2 class="sec-title mt-3 mb-2"><%= t('Program Jalur Magang', 'Internship-track Programmes') %></h2>
+    <div class="grid grid-3">
+      <% extras.programs.forEach(function (p) { %>
+        <a class="card" href="/pelatihan/program/<%= p.slug %>"><span class="badge"><%= p.category %></span><h3><%= f(p, 'title') %></h3><p class="meta"><%= f(p, 'summary') %></p>
+          <span class="foot meta"><%= p.next_start ? t('Mulai ', 'Starts ') + fmtDate(p.next_start) : t('Jadwal segera hadir', 'Schedule coming soon') %></span></a>
+      <% }) %>
+    </div>
+    <% if (!extras.programs.length) { %><p class="muted"><%= t('Belum ada program yang ditandai sebagai jalur magang.', 'No programmes flagged as internship-track yet.') %></p><% } %>
+  <% } %>
+
+  <% if (extras.events) { %>
+    <h2 class="sec-title mt-3 mb-2"><%= t('Sesi Latihan Mendatang', 'Upcoming Practice Sessions') %></h2>
+    <% extras.events.forEach(function (e) { %><div class="event"><div class="date"><b><%= fmtDate(e.start_at, { day: 'numeric', timeZone: 'Asia/Jakarta' }) %></b><span><%= fmtDate(e.start_at, { month: 'short', timeZone: 'Asia/Jakarta' }) %></span></div><div><h3><a href="/jadwal-dan-kegiatan/event/<%= e.slug %>"><%= f(e, 'title') %></a></h3><div class="meta"><%= e.location || '' %></div></div><div></div></div><% }) %>
+    <% if (!extras.events.length) { %><p class="muted"><%= t('Belum ada sesi terjadwal.', 'No sessions scheduled yet.') %></p><% } %>
+  <% } %>
+
+  <% if (extras.glossary) { %>
+    <h2 class="sec-title mt-3 mb-2"><%= t('Cuplikan Terminologi Dunia Kerja', 'Workplace Terminology Preview') %></h2>
+    <div class="table-wrap"><table class="tbl"><thead><tr><th>Bahasa Indonesia</th><th>English</th></tr></thead><tbody>
+      <% extras.glossary.forEach(function (g) { %><tr><td><%= g.term_id %></td><td><%= g.term_en %></td></tr><% }) %>
+    </tbody></table></div>
+    <p class="mt-2"><a class="btn btn-line" href="/sumber-belajar/glosarium-akademik-dan-industri?domain=industri"><%= t('Glosarium lengkap', 'Full glossary') %> →</a></p>
+  <% } %>
+</div></section>

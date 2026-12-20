@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex, nofollow">
+  <title><%= title %> · UPB UIKA</title>
+  <link href="https://fonts.googleapis.com/css2?family=Roboto:wght@300;400;500;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/css/style.css">
+  <link rel="icon" href="/img/logo-uika.png">
+</head>
+<body class="dash">
+<header class="dash-top"><div class="container">
+  <a class="brand" href="/"><img src="/img/logo-uika.png" alt="UIKA"><span class="brand-sep"></span><span class="brand-unit">UPB</span></a>
+  <div class="dash-user">
+    <span><%= user.name %> <span class="role"><%= ({admin:'Admin',instruktur:'Instruktur',peserta:'Peserta',mitra:'Mitra/Fakultas'})[user.role] %></span></span>
+    <a href="/akun">Akun</a>
+    <a href="/" target="_blank" rel="noopener">Lihat situs ↗</a>
+    <form method="post" action="/keluar" style="display:inline"><input type="hidden" name="_csrf" value="<%= csrfToken() %>"><button class="btn btn-outline btn-xs" type="submit">Keluar</button></form>
+  </div>
+</div></header>
+<div class="dash-wrap">
+  <aside class="side" aria-label="Menu dashboard">
+    <button class="btn btn-line btn-sm side-toggle" type="button">☰ Menu</button>
+    <div class="menu">
+    <% var here = currentPath; function on(p, exact) { return exact ? here === p : here.indexOf(p) === 0; } %>
+    <% if (nav === 'admin') { var B = '/dashboard-admin-upb'; %>
+      <h5>Dashboard</h5>
+      <a class="<%= on(B, true) ? 'on' : '' %>" href="<%= B %>">Ringkasan</a>
+      <a class="<%= on(B + '/batch') ? 'on' : '' %>" href="<%= B %>/konten/batches">Manajemen Batch</a>
+      <a class="<%= on(B + '/sertifikat') ? 'on' : '' %>" href="<%= B %>/sertifikat">Validasi Sertifikat</a>
+      <a class="<%= on(B + '/ekspor') ? 'on' : '' %>" href="<%= B %>/ekspor">Ekspor Laporan</a>
+      <a href="/dashboard-instruktur">Tampilan Instruktur</a>
+      <a href="/dashboard-mitra-atau-fakultas">Rekap Mitra/Fakultas</a>
+      <% (typeof adminMenu !== 'undefined' ? adminMenu : []).forEach(function (g) { %>
+        <h5><%= g.group %></h5>
+        <% g.items.forEach(function (it) { %><a class="<%= on(B + '/konten/' + it.key + '/') || here === B + '/konten/' + it.key ? 'on' : '' %>" href="<%= B %>/konten/<%= it.key %>"><%= it.label %></a><% }) %>
+      <% }) %>
+      <h5>Sistem</h5>
+      <a class="<%= on(B + '/audit') ? 'on' : '' %>" href="<%= B %>/audit">Jejak Audit</a>
+    <% } else if (nav === 'instruktur') { %>
+      <h5>Instruktur</h5>
+      <a class="<%= here === '/dashboard-instruktur' || on('/dashboard-instruktur/batch') ? 'on' : '' %>" href="/dashboard-instruktur">Kelas Saya</a>
+      <a class="<%= on('/dashboard-instruktur/rubrik') ? 'on' : '' %>" href="/dashboard-instruktur/rubrik">Rubrik Penilaian</a>
+      <a class="<%= on('/dashboard-instruktur/bank-soal') ? 'on' : '' %>" href="/dashboard-instruktur/bank-soal">Bank Soal</a>
+      <% if (user.role === 'admin') { %><a href="/dashboard-admin-upb">← Dashboard Admin</a><% } %>
+    <% } else if (nav === 'peserta') { %>
+      <h5>Peserta</h5>
+      <a class="<%= here === '/dashboard-peserta' ? 'on' : '' %>" href="/dashboard-peserta">Ringkasan Belajar</a>
+      <a href="/dashboard-peserta#skor">Riwayat Skor</a>
+      <a href="/dashboard-peserta#magang">Status Magang</a>
+      <a class="<%= on('/dashboard-peserta/profil') ? 'on' : '' %>" href="/dashboard-peserta/profil">Profil & Privasi</a>
+      <h5>Layanan</h5>
+      <a href="/pelatihan">Cari Program</a>
+      <a href="/sertifikasi/jadwal-dan-kuota-ujian">Daftar Ujian</a>
+      <a href="/layanan-dan-bantuan/pengajuan-surat-keterangan-dan-legalisir">Ajukan Surat</a>
+    <% } else if (nav === 'mitra') { %>
+      <h5>Mitra / Fakultas</h5>
+      <a class="on" href="/dashboard-mitra-atau-fakultas">Rekap Kesiapan Magang</a>
+      <% if (user.role === 'admin') { %><a href="/dashboard-admin-upb">← Dashboard Admin</a><% } %>
+    <% } else { %>
+      <h5>Akun</h5><a class="on" href="/akun">Akun Saya</a>
+    <% } %>
+    </div>
+  </aside>
+  <main class="dash-main" id="main">
+    <% if (flash) { %><div class="alert <%= flash.type %>" role="status"><%= flash.msg %></div><% } %>
+    <%- body %>
+  </main>
+</div>
+<script src="/js/app.js" defer></script>
+</body>
+</html>
