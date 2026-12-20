@@ -18,6 +18,8 @@ function startSession(req, user, next, done) {
   });
 }
 
+router.get('/admin', (req, res) => res.redirect('/dashboard-admin-upb'));
+
 router.get('/masuk', (req, res) => {
   if (req.user) return res.redirect(HOME[req.user.role] || '/');
   res.render('auth/login', { title: res.locals.t('Masuk', 'Sign in'), lead: '', crumbs: [], next: util.safeNext(req.query.next, ''), email: '' });
