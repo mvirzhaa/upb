@@ -37,10 +37,10 @@ async function get(c, path, want = 200) {
   check('GET ' + path + ' → ' + want, ok, `status ${r.status}${r.status === 200 && bad(r.text) ? ' | ' + (r.text.match(/.{0,60}(undefined|\[object Object\]|NaN|Cannot read|ReferenceError|is not defined).{0,60}/) || [''])[0].replace(/\s+/g, ' ') : ''}`);
   return r;
 }
-async function login(email, pw = DEMO_PW) {
+async function login(email, pw = DEMO_PW, path = '/masuk') {
   const c = client();
-  const g = await c.req('GET', '/masuk');
-  const r = await c.req('POST', '/masuk', { _csrf: c.csrf(g.text), email, password: pw, next: '' });
+  const g = await c.req('GET', path);
+  const r = await c.req('POST', path, { _csrf: c.csrf(g.text), email, password: pw, next: '' });
   check('login ' + email, r.status === 302, 'status ' + r.status + ' ' + (r.loc || ''));
   return c;
 }
@@ -173,7 +173,15 @@ async function login(email, pw = DEMO_PW) {
     // admin dibuat acak; untuk uji, set kata sandi dari DB langsung
     const bcrypt = require('bcryptjs'); const { query } = require('../src/db');
     await query(`UPDATE users SET password_hash = $1 WHERE email = 'admin@uika-bogor.ac.id'`, [await bcrypt.hash(DEMO_PW, 10)]);
-    const c = await login('admin@uika-bogor.ac.id');
+    const admRedir = await anon.req('GET', '/admin');
+    check('/admin saat belum login mengarah ke /admin/masuk', admRedir.status === 302 && /\/admin\/masuk/.test(admRedir.loc || ''), admRedir.status + ' ' + admRedir.loc);
+    const pubAdm = client(); const pgPub = await pubAdm.req('GET', '/masuk');
+    const pubAdmPost = await pubAdm.req('POST', '/masuk', { _csrf: pubAdm.csrf(pgPub.text), email: 'admin@uika-bogor.ac.id', password: DEMO_PW });
+    check('admin ditolak di /masuk publik', pubAdmPost.status === 401, 'status ' + pubAdmPost.status);
+    const admPub = client(); const pgAdm = await admPub.req('GET', '/admin/masuk');
+    const admPubPost = await admPub.req('POST', '/admin/masuk', { _csrf: admPub.csrf(pgAdm.text), email: 'peserta1@contoh.test', password: DEMO_PW });
+    check('peserta ditolak di /admin/masuk', admPubPost.status === 401, 'status ' + admPubPost.status);
+    const c = await login('admin@uika-bogor.ac.id', DEMO_PW, '/admin/masuk');
     const B = '/dashboard-admin-upb';
     for (const p of [B, B + '/sertifikat', B + '/sertifikat/terbitkan', B + '/ekspor', B + '/audit', B + '/batch', '/dashboard-instruktur', '/dashboard-mitra-atau-fakultas', '/akun']) await get(c, p, p === B + '/batch' ? 302 : 200);
     const b = (await many('SELECT id FROM batches LIMIT 1'))[0];

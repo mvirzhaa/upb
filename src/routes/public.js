@@ -22,7 +22,7 @@ router.get('/bahasa/:code', (req, res) => {
 });
 
 router.get('/robots.txt', (req, res) => {
-  res.type('text/plain').send(`User-agent: *\nDisallow: /dashboard-\nDisallow: /masuk\nDisallow: /daftar\nDisallow: /cari\nSitemap: ${res.locals.baseUrl}/sitemap.xml\n`);
+  res.type('text/plain').send(`User-agent: *\nDisallow: /admin\nDisallow: /dashboard-\nDisallow: /masuk\nDisallow: /daftar\nDisallow: /cari\nSitemap: ${res.locals.baseUrl}/sitemap.xml\n`);
 });
 
 router.get('/sitemap.xml', h(async (req, res) => {

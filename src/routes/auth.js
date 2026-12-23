@@ -18,7 +18,31 @@ function startSession(req, user, next, done) {
   });
 }
 
-router.get('/admin', (req, res) => res.redirect('/dashboard-admin-upb'));
+router.get('/admin', (req, res) => {
+  if (!req.user) {
+    req.session.returnTo = HOME.admin;
+    return res.redirect('/admin/masuk');
+  }
+  return res.redirect(HOME.admin);
+});
+
+router.get('/admin/masuk', (req, res) => {
+  if (req.user && req.user.role === 'admin') return res.redirect(HOME.admin);
+  res.render('auth/login', { title: res.locals.t('Masuk Admin', 'Admin Sign in'), lead: '', crumbs: [], next: util.safeNext(req.query.next, ''), email: '', adminMode: true, loginAction: '/admin/masuk' });
+});
+
+router.post('/admin/masuk', loginLimiter, h(async (req, res, next) => {
+  const email = str(req.body.email, 254).toLowerCase();
+  const password = String(req.body.password || '').slice(0, 200);
+  const u = await one('SELECT id, role, password_hash, active FROM users WHERE lower(email) = $1', [email]);
+  const ok = await bcrypt.compare(password, u ? u.password_hash : DUMMY_HASH);
+  if (!u || !ok || !u.active || u.role !== 'admin') {
+    return res.status(401).render('auth/login', { title: res.locals.t('Masuk Admin', 'Admin Sign in'), lead: '', crumbs: [], next: util.safeNext(req.body.next, ''), email, adminMode: true, loginAction: '/admin/masuk', error: res.locals.t('Email atau kata sandi salah.', 'Incorrect email or password.') });
+  }
+  await query('UPDATE users SET last_login = now() WHERE id = $1', [u.id]);
+  const target = util.safeNext(req.body.next, '') || util.safeNext(req.session.returnTo, '') || HOME.admin;
+  startSession(req, u, next, () => { delete req.session.returnTo; res.redirect(target); });
+}));
 
 router.get('/masuk', (req, res) => {
   if (req.user) return res.redirect(HOME[req.user.role] || '/');
@@ -30,7 +54,7 @@ router.post('/masuk', loginLimiter, h(async (req, res, next) => {
   const password = String(req.body.password || '').slice(0, 200);
   const u = await one('SELECT id, role, password_hash, active FROM users WHERE lower(email) = $1', [email]);
   const ok = await bcrypt.compare(password, u ? u.password_hash : DUMMY_HASH);
-  if (!u || !ok || !u.active) {
+  if (!u || !ok || !u.active || u.role === 'admin') {
     return res.status(401).render('auth/login', { title: res.locals.t('Masuk', 'Sign in'), lead: '', crumbs: [], next: util.safeNext(req.body.next, ''), email, error: res.locals.t('Email atau kata sandi salah.', 'Incorrect email or password.') });
   }
   await query('UPDATE users SET last_login = now() WHERE id = $1', [u.id]);
